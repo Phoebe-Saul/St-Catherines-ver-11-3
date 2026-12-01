@@ -7,20 +7,51 @@ public class TabController : MonoBehaviour
 {
     public Image[] tabImages;
     public GameObject[] pages;
-    
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    public GameObject tabMenuRoot;
+
     void Start()
     {
         ActivateTab(0);
     }
 
-    public void ActivateTab(int tabNo){
-        for(int i = 0; i < pages.Length; i++){
-            pages[i].SetActive(false);
-            tabImages[i].color = Color.grey;
+    public void OpenMenuAndTab(int tabNo)
+    {
+        if (UIWindowManager.Instance != null)
+        {
+            UIWindowManager.Instance.OpenTabMenu();
         }
-        pages[tabNo].SetActive(true);
-        tabImages[tabNo].color = Color.white;
+        else if (tabMenuRoot != null)
+        {
+            tabMenuRoot.SetActive(true);
+        }
+
+        ActivateTab(tabNo);
     }
-    
+
+    public void ToggleTabMenu()
+    {
+        if (UIWindowManager.Instance != null)
+        {
+            UIWindowManager.Instance.ToggleTabMenu();
+        }
+        else if (tabMenuRoot != null)
+        {
+            tabMenuRoot.SetActive(!tabMenuRoot.activeSelf);
+        }
+    }
+
+    public void ActivateTab(int tabNo)
+    {
+        if (pages == null || tabImages == null) return;
+        if (tabNo < 0 || tabNo >= pages.Length || tabNo >= tabImages.Length) return;
+
+        for (int i = 0; i < pages.Length; i++)
+        {
+            if (pages[i] != null) pages[i].SetActive(false);
+            if (tabImages[i] != null) tabImages[i].color = Color.grey;
+        }
+
+        if (pages[tabNo] != null) pages[tabNo].SetActive(true);
+        if (tabImages[tabNo] != null) tabImages[tabNo].color = Color.white;
+    }
 }

@@ -1,3 +1,4 @@
+using System.Text;
 using UnityEngine;
 
 [RequireComponent(typeof(Collider2D))]
@@ -9,11 +10,58 @@ public class WorldPickup : MonoBehaviour
     [SerializeField] private int quantity = 1;
     [SerializeField] private bool pickupOnTouch = false;
 
+    [Header("Persistence")]
+    [SerializeField] private string pickupId;
+
     private bool playerInRange;
 
     private void Reset()
     {
         GetComponent<Collider2D>().isTrigger = true;
+        EnsurePickupId();
+    }
+
+    private void OnValidate()
+    {
+        if (string.IsNullOrWhiteSpace(pickupId))
+        {
+            EnsurePickupId();
+        }
+    }
+
+    [ContextMenu("Regenerate Pickup ID")]
+    private void EnsurePickupId()
+    {
+        string sceneName = gameObject.scene.IsValid() && !string.IsNullOrEmpty(gameObject.scene.name)
+            ? gameObject.scene.name
+            : "NoScene";
+
+        string hierarchyPath = GetHierarchyPath(transform);
+        pickupId = $"{sceneName}:{hierarchyPath}";
+    }
+
+    private static string GetHierarchyPath(Transform current)
+    {
+        StringBuilder sb = new StringBuilder(current.name);
+        while (current.parent != null)
+        {
+            current = current.parent;
+            sb.Insert(0, current.name + "/");
+        }
+        return sb.ToString();
+    }
+
+    private void Start()
+    {
+        if (string.IsNullOrWhiteSpace(pickupId))
+        {
+            EnsurePickupId();
+        }
+
+        if (InventoryController.Instance != null && InventoryController.Instance.IsPickupCollected(pickupId))
+        {
+            gameObject.SetActive(false);
+        }
     }
 
     private void Update()
@@ -54,26 +102,29 @@ public class WorldPickup : MonoBehaviour
             return;
         }
 
-        // 1. Add the item prefab to an open/stackable slot in InventoryController
         if (InventoryController.Instance != null && !InventoryController.Instance.AddItem(itemPrefab, quantity))
         {
-            return; // Inventory is full—leave item on the ground
+            return;
         }
 
-        // 2. Preview/select the item in InventoryUIManager
         if (InventoryUIManager.Instance != null && itemPrefab.TryGetComponent(out ItemData data))
         {
             InventoryUIManager.Instance.DisplayHoverInfo(data);
             InventoryUIManager.Instance.SelectAndAnimateItem(data);
         }
 
-        // 3. Remove the pickup from the 2D map
+        if (InventoryController.Instance != null && !string.IsNullOrWhiteSpace(pickupId))
+        {
+            InventoryController.Instance.MarkPickupCollected(pickupId);
+        }
+
         Destroy(gameObject);
     }
 
-    public void SetItem(GameObject newItemPrefab, int newQuantity = 1)
+    public void SetItem(GameObject newItemPrefab, int newQuantity = 1, string newPickupId = "")
     {
         itemPrefab = newItemPrefab;
         quantity = Mathf.Max(1, newQuantity);
+        pickupId = newPickupId; // Dropped items shouldn't inherit a world pickup ID
     }
 }
