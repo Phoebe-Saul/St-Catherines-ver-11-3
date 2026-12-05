@@ -15,6 +15,13 @@ public class InventoryController : MonoBehaviour
     public int slotCount = 12;
     public GameObject[] itemPrefabs; // Optional starting items
 
+    [Header("Key Combination")]
+    [SerializeField] private GameObject combinedPiece1And2Prefab;
+    [SerializeField] private GameObject combinedPiece1And3Prefab;
+    [SerializeField] private GameObject combinedPiece2And3Prefab;
+    [SerializeField] private GameObject completedForestKeyPrefab;
+    [SerializeField] private float secondSlotHighlightDuration = 0.25f;
+
     [Header("World Drop Settings")]
     [SerializeField] private Transform playerTransform;
     [SerializeField] private float dropDistance = 1.2f;
@@ -22,8 +29,11 @@ public class InventoryController : MonoBehaviour
     private readonly List<Slot> spawnedSlots = new List<Slot>();
     private readonly List<GameObject> slotItemPrefabs = new List<GameObject>();
     private readonly List<int> slotQuantities = new List<int>();
+    private readonly HashSet<string> collectedPickupIds = new HashSet<string>();
 
     private int selectedSlotIndex = -1;
+    private int combineSourceSlotIndex = -1;
+    private bool isResolvingCombine = false;
     private bool hasInitializedData = false;
 
     private void Awake()
@@ -165,6 +175,7 @@ public class InventoryController : MonoBehaviour
 
     public void RebuildSlotsForCurrentScene()
     {
+        CancelCombineSelection();
         EnsureDataListsSized();
 
         if (inventoryPanel == null && !string.IsNullOrEmpty(inventoryPanelName))
@@ -208,15 +219,15 @@ public class InventoryController : MonoBehaviour
     {
         EnsureDataListsSized();
 
-        if (itemPrefabToAdd.scene.IsValid())
-{
-    Debug.LogWarning($"[InventoryController] Rejected scene object '{itemPrefabToAdd.name}'. Pass a Project prefab asset instead.");
-    return false;
-}
-
         if (itemPrefabToAdd == null)
         {
             Debug.LogWarning("[InventoryController] AddItem was called with a NULL prefab! Check WorldPickup's item reference.");
+            return false;
+        }
+
+        if (itemPrefabToAdd.scene.IsValid())
+        {
+            Debug.LogWarning($"[InventoryController] Rejected scene object '{itemPrefabToAdd.name}'. Pass a Project prefab asset instead.");
             return false;
         }
 
@@ -279,6 +290,7 @@ public class InventoryController : MonoBehaviour
         if (remaining == amount)
         {
             Debug.Log("Inventory is full!");
+            InventoryMessagePopup.Instance?.Show("Inventory is full.");
             return false;
         }
 
@@ -309,13 +321,203 @@ public class InventoryController : MonoBehaviour
 
     public void SelectSlot(int index)
     {
-        if (index < 0 || index >= spawnedSlots.Count || spawnedSlots[index].currentItem == null)
+        if (index < 0 || index >= spawnedSlots.Count || spawnedSlots[index] == null || spawnedSlots[index].currentItem == null)
         {
             selectedSlotIndex = -1;
             return;
         }
 
         selectedSlotIndex = index;
+    }
+
+    public void StartCombineWithSelectedSlot()
+    {
+        if (isResolvingCombine) return;
+
+        if (selectedSlotIndex < 0 || selectedSlotIndex >= slotCount || slotItemPrefabs[selectedSlotIndex] == null)
+        {
+            return;
+        }
+
+        CancelCombineSelection();
+        combineSourceSlotIndex = selectedSlotIndex;
+
+        if (combineSourceSlotIndex < spawnedSlots.Count && spawnedSlots[combineSourceSlotIndex] != null)
+        {
+            spawnedSlots[combineSourceSlotIndex].SetCombineHighlight(true);
+        }
+    }
+
+    public bool TryHandleCombineSlotClick(int clickedIndex)
+    {
+        if (isResolvingCombine) return true;
+        if (combineSourceSlotIndex < 0) return false;
+
+        if (clickedIndex == combineSourceSlotIndex)
+        {
+            CancelCombineSelection();
+            return true;
+        }
+
+        if (clickedIndex < 0 || clickedIndex >= slotCount || slotItemPrefabs[clickedIndex] == null)
+        {
+            CancelCombineSelection();
+            return true;
+        }
+
+        StartCoroutine(HighlightSecondSlotAndCombine(combineSourceSlotIndex, clickedIndex));
+        return true;
+    }
+
+    private IEnumerator HighlightSecondSlotAndCombine(int firstIndex, int secondIndex)
+    {
+        isResolvingCombine = true;
+
+        if (secondIndex >= 0 && secondIndex < spawnedSlots.Count && spawnedSlots[secondIndex] != null)
+        {
+            spawnedSlots[secondIndex].FlashCombineHighlight(secondSlotHighlightDuration);
+        }
+
+        yield return new WaitForSeconds(secondSlotHighlightDuration);
+
+        if (firstIndex >= 0 && firstIndex < spawnedSlots.Count && spawnedSlots[firstIndex] != null)
+        {
+            spawnedSlots[firstIndex].SetCombineHighlight(false);
+        }
+
+        combineSourceSlotIndex = -1;
+        ResolvePairwiseCombine(firstIndex, secondIndex);
+        isResolvingCombine = false;
+    }
+
+    private void ResolvePairwiseCombine(int slotA, int slotB)
+    {
+        if (slotA < 0 || slotA >= slotCount || slotB < 0 || slotB >= slotCount) return;
+        if (slotItemPrefabs[slotA] == null || slotItemPrefabs[slotB] == null) return;
+
+        ItemData dataA = slotItemPrefabs[slotA].GetComponent<ItemData>();
+        ItemData dataB = slotItemPrefabs[slotB].GetComponent<ItemData>();
+
+        if (dataA == null || dataB == null || string.IsNullOrEmpty(dataA.keyId) || string.IsNullOrEmpty(dataB.keyId))
+        {
+            InventoryMessagePopup.Instance?.Show("Nothing happened.");
+            return;
+        }
+
+        string idA = dataA.keyId;
+        string idB = dataB.keyId;
+
+        bool aIsPiece = idA.StartsWith("forest_key_piece_");
+        bool bIsPiece = idB.StartsWith("forest_key_piece_");
+        bool aIsCombinedPiece = idA == "forest_key_combined_piece";
+        bool bIsCombinedPiece = idB == "forest_key_combined_piece";
+
+        // Case 1: Two distinct individual key pieces -> pick the matching pair prefab
+        if (aIsPiece && bIsPiece && idA != idB)
+        {
+            GameObject matchingPairPrefab = GetCombinedPrefabForPair(idA, idB);
+            if (matchingPairPrefab == null)
+            {
+                Debug.LogWarning($"[InventoryController] Missing combined piece prefab for pair '{idA}' + '{idB}'!");
+                InventoryMessagePopup.Instance?.Show("Nothing happened.");
+                return;
+            }
+
+            RemoveHigherSlotFirst(slotA, slotB);
+            AddItem(matchingPairPrefab, 1);
+            return;
+        }
+
+        // Case 2: Any combined 2-piece item + remaining individual key piece -> complete Forest Key
+        if ((aIsCombinedPiece && bIsPiece) || (bIsCombinedPiece && aIsPiece))
+        {
+            if (completedForestKeyPrefab == null)
+            {
+                Debug.LogWarning("[InventoryController] completedForestKeyPrefab is not assigned!");
+                InventoryMessagePopup.Instance?.Show("Nothing happened.");
+                return;
+            }
+
+            RemoveHigherSlotFirst(slotA, slotB);
+            AddItem(completedForestKeyPrefab, 1);
+            return;
+        }
+
+        InventoryMessagePopup.Instance?.Show("Nothing happened.");
+    }
+
+    private GameObject GetCombinedPrefabForPair(string idA, string idB)
+    {
+        bool has1 = idA == "forest_key_piece_1" || idB == "forest_key_piece_1";
+        bool has2 = idA == "forest_key_piece_2" || idB == "forest_key_piece_2";
+        bool has3 = idA == "forest_key_piece_3" || idB == "forest_key_piece_3";
+
+        if (has1 && has2) return combinedPiece1And2Prefab;
+        if (has1 && has3) return combinedPiece1And3Prefab;
+        if (has2 && has3) return combinedPiece2And3Prefab;
+
+        return null;
+    }
+
+    private void RemoveHigherSlotFirst(int slotA, int slotB)
+    {
+        if (slotA > slotB)
+        {
+            RemoveFromSlot(slotA, 1);
+            RemoveFromSlot(slotB, 1);
+        }
+        else
+        {
+            RemoveFromSlot(slotB, 1);
+            RemoveFromSlot(slotA, 1);
+        }
+    }
+
+    private void CancelCombineSelection()
+    {
+        if (combineSourceSlotIndex >= 0 && combineSourceSlotIndex < spawnedSlots.Count && spawnedSlots[combineSourceSlotIndex] != null)
+        {
+            spawnedSlots[combineSourceSlotIndex].SetCombineHighlight(false);
+        }
+        combineSourceSlotIndex = -1;
+    }
+
+    public bool HasKeys(string targetKeyId, int requiredAmount)
+    {
+        if (string.IsNullOrEmpty(targetKeyId) || requiredAmount <= 0) return false;
+
+        int total = 0;
+        for (int i = 0; i < slotCount; i++)
+        {
+            if (slotItemPrefabs[i] == null || slotQuantities[i] <= 0) continue;
+            ItemData data = slotItemPrefabs[i].GetComponent<ItemData>();
+            if (data != null && data.keyId == targetKeyId)
+            {
+                total += slotQuantities[i];
+                if (total >= requiredAmount) return true;
+            }
+        }
+
+        return false;
+    }
+
+    public bool ConsumeKey(string targetKeyId, int amountToRemove)
+    {
+        if (!HasKeys(targetKeyId, amountToRemove)) return false;
+
+        int remaining = amountToRemove;
+        for (int i = 0; i < slotCount && remaining > 0; i++)
+        {
+            if (slotItemPrefabs[i] == null || slotQuantities[i] <= 0) continue;
+            ItemData data = slotItemPrefabs[i].GetComponent<ItemData>();
+            if (data == null || data.keyId != targetKeyId) continue;
+
+            int take = Mathf.Min(slotQuantities[i], remaining);
+            RemoveFromSlot(i, take);
+            remaining -= take;
+        }
+
+        return remaining == 0;
     }
 
     // Hook to your "Use" UI button
@@ -325,6 +527,28 @@ public class InventoryController : MonoBehaviour
         if (slotItemPrefabs[selectedSlotIndex] == null) return;
 
         ItemData data = slotItemPrefabs[selectedSlotIndex].GetComponent<ItemData>();
+        if (data != null && !string.IsNullOrEmpty(data.keyId))
+        {
+            if (data.keyId.StartsWith("forest_key_piece_") || data.keyId == "forest_key_combined_piece")
+            {
+                InventoryMessagePopup.Instance?.Show("Nothing happened.");
+                return;
+            }
+
+            if (data.keyId == "forest_key")
+            {
+                if (WestGateLock.ActiveGateInRange == null)
+                {
+                    InventoryMessagePopup.Instance?.Show("You can't use the item here.");
+                    return;
+                }
+
+                WestGateLock.ActiveGateInRange.UnlockWithKey();
+                ConsumeOneFromSelectedSlot();
+                return;
+            }
+        }
+
         if (data != null)
         {
             Debug.Log($"Used {data.itemName}");
@@ -339,15 +563,29 @@ public class InventoryController : MonoBehaviour
         if (selectedSlotIndex < 0 || selectedSlotIndex >= slotCount) return;
         if (slotItemPrefabs[selectedSlotIndex] == null) return;
 
-        ItemData data = slotItemPrefabs[selectedSlotIndex].GetComponent<ItemData>();
+        if (playerTransform == null)
+        {
+            GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
+            if (playerObj != null) playerTransform = playerObj.transform;
+        }
+
+        GameObject uiPrefabToDrop = slotItemPrefabs[selectedSlotIndex];
+        ItemData data = uiPrefabToDrop.GetComponent<ItemData>();
+
         if (data != null && data.worldPrefab != null && playerTransform != null)
         {
             Vector3 dropPos = playerTransform.position + (Vector3)(playerTransform.up * dropDistance);
             GameObject dropped = Instantiate(data.worldPrefab, dropPos, Quaternion.identity);
+            Debug.Log($"[InventoryController] Dropped '{dropped.name}' at {dropPos} with UI prefab '{uiPrefabToDrop.name}'.");
+
             if (dropped.TryGetComponent(out WorldPickup pickup))
             {
-                pickup.SetItem(slotItemPrefabs[selectedSlotIndex], 1);
+                pickup.SetItem(uiPrefabToDrop, 1);
             }
+        }
+        else
+        {
+            Debug.LogWarning($"[InventoryController] Drop skipped world spawn: data={(data != null)}, worldPrefab={(data?.worldPrefab != null)}, player={(playerTransform != null)}");
         }
 
         ConsumeOneFromSelectedSlot();
@@ -355,26 +593,8 @@ public class InventoryController : MonoBehaviour
 
     private void ConsumeOneFromSelectedSlot()
     {
-        slotQuantities[selectedSlotIndex]--;
-        if (slotQuantities[selectedSlotIndex] <= 0)
-        {
-            if (selectedSlotIndex < spawnedSlots.Count && spawnedSlots[selectedSlotIndex].currentItem != null)
-            {
-                Destroy(spawnedSlots[selectedSlotIndex].currentItem);
-                spawnedSlots[selectedSlotIndex].currentItem = null;
-            }
-
-            slotItemPrefabs[selectedSlotIndex] = null;
-            slotQuantities[selectedSlotIndex] = 0;
-
-            selectedSlotIndex = -1;
-            InventoryUIManager.Instance?.ClearHoverInfo();
-            InventoryUIManager.Instance?.ClearPreview();
-        }
-        else if (selectedSlotIndex < spawnedSlots.Count)
-        {
-            UpdateSlotQuantityText(selectedSlotIndex);
-        }
+        if (selectedSlotIndex < 0 || selectedSlotIndex >= slotCount) return;
+        RemoveFromSlot(selectedSlotIndex, 1);
     }
 
     private void UpdateSlotQuantityText(int index)
@@ -436,22 +656,20 @@ public class InventoryController : MonoBehaviour
         }
     }
 
-    private readonly HashSet<string> collectedPickupIds = new HashSet<string>();
+    public bool IsPickupCollected(string pickupId)
+    {
+        if (string.IsNullOrWhiteSpace(pickupId)) return false;
+        return collectedPickupIds.Contains(pickupId);
+    }
 
-public bool IsPickupCollected(string pickupId)
-{
-    if (string.IsNullOrWhiteSpace(pickupId)) return false;
-    return collectedPickupIds.Contains(pickupId);
-}
+    public void MarkPickupCollected(string pickupId)
+    {
+        if (string.IsNullOrWhiteSpace(pickupId)) return;
+        collectedPickupIds.Add(pickupId);
+    }
 
-public void MarkPickupCollected(string pickupId)
-{
-    if (string.IsNullOrWhiteSpace(pickupId)) return;
-    collectedPickupIds.Add(pickupId);
-}
-
-public void ClearCollectedPickups()
-{
-    collectedPickupIds.Clear();
-}
+    public void ClearCollectedPickups()
+    {
+        collectedPickupIds.Clear();
+    }
 }

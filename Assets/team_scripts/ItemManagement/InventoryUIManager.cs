@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UI;
 using TMPro;
 
 public class InventoryUIManager : MonoBehaviour
@@ -10,12 +11,20 @@ public class InventoryUIManager : MonoBehaviour
     [SerializeField] private TMP_Text descriptionText;
 
     [Header("Preview Window Reference")]
-    [SerializeField] private Animator previewAnimator;
+    [SerializeField] private GameObject previewObject;
+    [SerializeField] private Image previewImage;
+    [SerializeField] private bool clearPreviewOnExit = false;
 
     private void Awake()
     {
-        if (Instance == null) Instance = this;
-        else Destroy(gameObject);
+        if (Instance == null)
+        {
+            Instance = this;
+        }
+        else
+        {
+            Destroy(gameObject);
+        }
     }
 
     private void Start()
@@ -24,41 +33,82 @@ public class InventoryUIManager : MonoBehaviour
         ClearPreview();
     }
 
-    // Called on HOVER
     public void DisplayHoverInfo(ItemData itemData)
     {
-        if (itemData == null) return;
-        if (nameText != null) nameText.text = itemData.itemName;
-        if (descriptionText != null) descriptionText.text = itemData.itemDescription;
+        if (itemData == null)
+        {
+            ClearHoverInfo();
+            return;
+        }
+
+        if (nameText != null)
+        {
+            nameText.text = itemData.itemName;
+        }
+
+        if (descriptionText != null)
+        {
+            descriptionText.text = itemData.itemDescription;
+        }
+
+        ApplyPreview(itemData);
     }
 
-    // Called when leaving slot
     public void ClearHoverInfo()
     {
-        if (nameText != null) nameText.text = "";
-        if (descriptionText != null) descriptionText.text = "Hover over an item to inspect.";
-    }
-
-    // Called on CLICK or PICKUP to play the animation controller
-    public void SelectAndAnimateItem(ItemData itemData)
-    {
-        if (previewAnimator == null || itemData == null) return;
-
-        if (itemData.itemAnimatorController != null)
+        if (nameText != null)
         {
-            previewAnimator.gameObject.SetActive(true);
-            previewAnimator.runtimeAnimatorController = itemData.itemAnimatorController;
+            nameText.text = "";
         }
-        else
+
+        if (descriptionText != null)
+        {
+            descriptionText.text = "Hover over an item to inspect.";
+        }
+
+        if (clearPreviewOnExit)
         {
             ClearPreview();
         }
     }
 
+    public void SelectAndAnimateItem(ItemData itemData)
+    {
+        ApplyPreview(itemData);
+    }
+
+    public void ApplyPreview(ItemData itemData)
+    {
+        if (itemData == null || itemData.previewSprite == null)
+        {
+            ClearPreview();
+            return;
+        }
+
+        if (previewImage != null)
+        {
+            previewImage.sprite = itemData.previewSprite;
+            previewImage.enabled = true;
+            previewImage.gameObject.SetActive(true);
+        }
+
+        if (previewObject != null)
+        {
+            previewObject.SetActive(true);
+        }
+    }
+
     public void ClearPreview()
     {
-        if (previewAnimator == null) return;
-        previewAnimator.runtimeAnimatorController = null;
-        previewAnimator.gameObject.SetActive(false);
+        if (previewImage != null)
+        {
+            previewImage.sprite = null;
+            previewImage.gameObject.SetActive(false);
+        }
+
+        if (previewObject != null)
+        {
+            previewObject.SetActive(false);
+        }
     }
 }

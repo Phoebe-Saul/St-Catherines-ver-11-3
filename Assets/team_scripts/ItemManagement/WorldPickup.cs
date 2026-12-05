@@ -14,6 +14,8 @@ public class WorldPickup : MonoBehaviour
     [SerializeField] private string pickupId;
 
     private bool playerInRange;
+    private bool isDroppedPickup;
+    private float spawnTime;
 
     private void Reset()
     {
@@ -23,7 +25,7 @@ public class WorldPickup : MonoBehaviour
 
     private void OnValidate()
     {
-        if (string.IsNullOrWhiteSpace(pickupId))
+        if (!Application.isPlaying && !isDroppedPickup && string.IsNullOrWhiteSpace(pickupId))
         {
             EnsurePickupId();
         }
@@ -51,16 +53,24 @@ public class WorldPickup : MonoBehaviour
         return sb.ToString();
     }
 
+    private void Awake()
+    {
+        spawnTime = Time.time;
+    }
+
     private void Start()
     {
-        if (string.IsNullOrWhiteSpace(pickupId))
+        if (!isDroppedPickup)
         {
-            EnsurePickupId();
-        }
+            if (string.IsNullOrWhiteSpace(pickupId))
+            {
+                EnsurePickupId();
+            }
 
-        if (InventoryController.Instance != null && InventoryController.Instance.IsPickupCollected(pickupId))
-        {
-            gameObject.SetActive(false);
+            if (InventoryController.Instance != null && InventoryController.Instance.IsPickupCollected(pickupId))
+            {
+                gameObject.SetActive(false);
+            }
         }
     }
 
@@ -76,7 +86,7 @@ public class WorldPickup : MonoBehaviour
     {
         if (!other.CompareTag("Player")) return;
 
-        if (pickupOnTouch)
+        if (pickupOnTouch && Time.time - spawnTime > 0.25f)
         {
             TryCollect();
         }
@@ -113,7 +123,7 @@ public class WorldPickup : MonoBehaviour
             InventoryUIManager.Instance.SelectAndAnimateItem(data);
         }
 
-        if (InventoryController.Instance != null && !string.IsNullOrWhiteSpace(pickupId))
+        if (!isDroppedPickup && InventoryController.Instance != null && !string.IsNullOrWhiteSpace(pickupId))
         {
             InventoryController.Instance.MarkPickupCollected(pickupId);
         }
@@ -125,6 +135,8 @@ public class WorldPickup : MonoBehaviour
     {
         itemPrefab = newItemPrefab;
         quantity = Mathf.Max(1, newQuantity);
-        pickupId = newPickupId; // Dropped items shouldn't inherit a world pickup ID
+        pickupId = newPickupId;
+        isDroppedPickup = string.IsNullOrWhiteSpace(newPickupId);
+        spawnTime = Time.time;
     }
 }

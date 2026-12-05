@@ -1,5 +1,3 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -8,6 +6,9 @@ public class TabController : MonoBehaviour
     public Image[] tabImages;
     public GameObject[] pages;
     public GameObject tabMenuRoot;
+
+    [Tooltip("Index in 'pages' that corresponds to CodexPage (-1 if none)")]
+    public int codexTabIndex = -1;
 
     void Start()
     {
@@ -53,5 +54,10 @@ public class TabController : MonoBehaviour
 
         if (pages[tabNo] != null) pages[tabNo].SetActive(true);
         if (tabImages[tabNo] != null) tabImages[tabNo].color = Color.white;
+
+        if (CodexUIManager.Instance != null && codexTabIndex >= 0)
+        {
+            CodexUIManager.Instance.SetTabVisible(tabNo == codexTabIndex);
+        }
     }
 }

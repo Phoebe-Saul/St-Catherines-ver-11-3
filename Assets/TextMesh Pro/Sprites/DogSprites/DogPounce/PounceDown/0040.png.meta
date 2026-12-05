@@ -103,9 +103,9 @@ TextureImporter:
       name: 0040_0
       rect:
         serializedVersion: 2
-        x: 61
-        y: 49
-        width: 28
+        x: 56
+        y: 50
+        width: 38
         height: 100
       alignment: 0
       pivot: {x: 0, y: 0}

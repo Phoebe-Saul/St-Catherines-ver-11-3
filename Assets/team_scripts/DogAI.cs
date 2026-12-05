@@ -1,4 +1,3 @@
-
 using UnityEngine;
 using System.Collections;
 
@@ -15,6 +14,7 @@ public class DogAI : MonoBehaviour
 
     [Header("References")]
     [SerializeField] private Rigidbody2D rb;
+    [SerializeField] private Animator animator;
     [SerializeField] private Transform player;
     private Walking playerWalking;
 
@@ -40,26 +40,33 @@ public class DogAI : MonoBehaviour
     [SerializeField] private float catchDistance = 0.5f;
 
     private DogState currentState = DogState.Patrol;
-
     private int currentWaypoint;
     private float stateTimer;
-
+    private Vector2 moveDir;
+    private Vector2 lastMoveDir = Vector2.down;
     private Vector2 pounceDirection;
-
+    private bool wasMoving;
     private bool hasCaughtPlayer;
 
-    void Awake()
+    void Start()
     {
         if (rb == null)
         {
             rb = GetComponent<Rigidbody2D>();
         }
 
+        if (animator == null)
+        {
+            animator = GetComponent<Animator>();
+            if (animator == null)
+            {
+                animator = GetComponentInChildren<Animator>();
+            }
+        }
+
         if (player == null)
         {
-            GameObject playerObject =
-                GameObject.FindGameObjectWithTag("Player");
-
+            GameObject playerObject = GameObject.FindGameObjectWithTag("Player");
             if (playerObject != null)
             {
                 player = playerObject.transform;
@@ -71,11 +78,15 @@ public class DogAI : MonoBehaviour
             playerWalking = player.GetComponent<Walking>();
         }
 
-        Debug.Log("DogAI initialized!");
-Debug.Log("Rigidbody: " + (rb != null));
-Debug.Log("Player: " + (player != null));
-Debug.Log("Walking: " + (playerWalking != null));
-Debug.Log("Patrol Points: " + (patrolPoints != null ? patrolPoints.Length : 0));
+        if (animator != null)
+        {
+            animator.SetFloat("LastInputX", lastMoveDir.x);
+            animator.SetFloat("LastInputY", lastMoveDir.y);
+            animator.SetFloat("InputX", 0f);
+            animator.SetFloat("InputY", 0f);
+            animator.SetBool("isWalking", false);
+            animator.SetBool("isPouncing", false);
+        }
     }
 
     void Update()
@@ -83,46 +94,44 @@ Debug.Log("Patrol Points: " + (patrolPoints != null ? patrolPoints.Length : 0));
         UpdateDetectionVisual();
 
         if (rb == null || player == null || playerWalking == null)
+        {
+            StopMovement();
             return;
+        }
 
-        //dogs still patrol when player is in safe zone
+        if (PauseController.IsGamePaused || MenuController.IsMenuOpen)
+        {
+            StopMovement();
+            return;
+        }
+
+        // Dogs still patrol when player is in safe zone
         if (SafeZone.IsPlayerSafe)
-            {
+        {
             currentState = DogState.Patrol;
             stateTimer = 0f;
-        return;
         }
 
         if (hasCaughtPlayer)
         {
-            rb.linearVelocity = Vector2.zero;
+            StopMovement();
             return;
         }
 
-        float distance = Vector2.Distance(
-            transform.position,
-            player.position
-        );
-
-        float currentRadius = playerWalking.IsSneaking
-            ? sneakingDetectionRadius
-            : detectionRadius;
-
+        float distance = Vector2.Distance(transform.position, player.position);
+        float currentRadius = playerWalking.IsSneaking ? sneakingDetectionRadius : detectionRadius;
         bool playerDetected = distance <= currentRadius;
 
         switch (currentState)
         {
             case DogState.Patrol:
-
                 if (playerDetected)
                 {
                     currentState = DogState.Chase;
                 }
-
                 break;
 
             case DogState.Chase:
-
                 if (!playerDetected)
                 {
                     currentState = DogState.Patrol;
@@ -132,11 +141,9 @@ Debug.Log("Patrol Points: " + (patrolPoints != null ? patrolPoints.Length : 0));
                     currentState = DogState.Windup;
                     stateTimer = windupTime;
                 }
-
                 break;
 
             case DogState.Windup:
-
                 if (!playerDetected)
                 {
                     currentState = DogState.Patrol;
@@ -144,26 +151,20 @@ Debug.Log("Patrol Points: " + (patrolPoints != null ? patrolPoints.Length : 0));
                 else
                 {
                     stateTimer -= Time.deltaTime;
-
                     if (stateTimer <= 0f)
                     {
-                        pounceDirection =
-                            ((Vector2)player.position - rb.position).normalized;
-
+                        Vector2 toTarget = (Vector2)player.position - rb.position;
+                        pounceDirection = toTarget.sqrMagnitude > 0.0001f
+                            ? toTarget.normalized
+                            : lastMoveDir;
                         currentState = DogState.Pounce;
                         stateTimer = pounceDuration;
                     }
                 }
-
                 break;
 
             case DogState.Pounce:
-
-                float pounceDistanceFromPlayer = Vector2.Distance(
-                    rb.position,
-                    player.position
-                );
-
+                float pounceDistanceFromPlayer = Vector2.Distance(rb.position, player.position);
                 if (pounceDistanceFromPlayer <= catchDistance)
                 {
                     CatchPlayer();
@@ -171,119 +172,170 @@ Debug.Log("Patrol Points: " + (patrolPoints != null ? patrolPoints.Length : 0));
                 }
 
                 stateTimer -= Time.deltaTime;
-
                 if (stateTimer <= 0f)
                 {
                     currentState = DogState.Recovery;
                     stateTimer = recoveryTime;
                 }
-
                 break;
 
             case DogState.Recovery:
-
                 stateTimer -= Time.deltaTime;
-
                 if (stateTimer <= 0f)
                 {
-                    currentState = playerDetected
-                        ? DogState.Chase
-                        : DogState.Patrol;
+                    currentState = playerDetected ? DogState.Chase : DogState.Patrol;
                 }
+                break;
+        }
 
+        ApplyStateMovement();
+        ApplyAnimatorState();
+    }
+
+    void FixedUpdate()
+    {
+        if (rb == null)
+            return;
+
+        if (PauseController.IsGamePaused || MenuController.IsMenuOpen || hasCaughtPlayer)
+        {
+            rb.linearVelocity = Vector2.zero;
+            return;
+        }
+
+        switch (currentState)
+        {
+            case DogState.Patrol:
+            case DogState.Chase:
+                rb.linearVelocity = moveDir * GetCurrentMoveSpeed();
+                break;
+
+            case DogState.Windup:
+            case DogState.Recovery:
+                rb.linearVelocity = Vector2.zero;
+                break;
+
+            case DogState.Pounce:
+                rb.linearVelocity = pounceDirection * pounceSpeed;
                 break;
         }
     }
 
-    
-void FixedUpdate()
-{
-    if (rb == null)
-        return;
-
-    if (hasCaughtPlayer)
-{
-    rb.linearVelocity = Vector2.zero;
-    return;
-}
-
-    switch (currentState)
+    private float GetCurrentMoveSpeed()
     {
-        case DogState.Patrol:
-            Patrol();
-            break;
-
-        case DogState.Chase:
-            ChasePlayer();
-            break;
-
-        case DogState.Windup:
-        case DogState.Recovery:
-            rb.linearVelocity = Vector2.zero;
-            break;
-
-        case DogState.Pounce:
-            rb.linearVelocity = pounceDirection * pounceSpeed;
-            break;
+        return currentState == DogState.Chase ? chaseSpeed : patrolSpeed;
     }
-}
 
-
-    void Patrol()
+    private void ApplyStateMovement()
     {
-        Debug.Log("Patrol is executing!");
-        if (patrolPoints == null || patrolPoints.Length == 0)
+        switch (currentState)
         {
-            rb.linearVelocity = Vector2.zero;
-            return;
+            case DogState.Patrol:
+                moveDir = GetPatrolDirection();
+                break;
+
+            case DogState.Chase:
+                moveDir = player != null
+                    ? ((Vector2)player.position - rb.position).normalized
+                    : Vector2.zero;
+                break;
+
+            case DogState.Windup:
+                moveDir = Vector2.zero;
+                if (player != null)
+                {
+                    Vector2 toPlayer = (Vector2)player.position - rb.position;
+                    if (toPlayer.sqrMagnitude > 0.0001f)
+                    {
+                        lastMoveDir = toPlayer.normalized;
+                    }
+                }
+                break;
+
+            case DogState.Pounce:
+                moveDir = pounceDirection;
+                if (pounceDirection.sqrMagnitude > 0.0001f)
+                {
+                    lastMoveDir = pounceDirection.normalized;
+                }
+                break;
+
+            case DogState.Recovery:
+                moveDir = Vector2.zero;
+                break;
         }
+    }
+
+    private Vector2 GetPatrolDirection()
+    {
+        if (patrolPoints == null || patrolPoints.Length == 0)
+            return Vector2.zero;
 
         if (currentWaypoint >= patrolPoints.Length)
-        {
             currentWaypoint = 0;
-        }
 
         Transform target = patrolPoints[currentWaypoint];
-
         if (target == null)
-        {
-            rb.linearVelocity = Vector2.zero;
-            return;
-        }
+            return Vector2.zero;
 
         Vector2 direction = (Vector2)target.position - rb.position;
-
         if (direction.magnitude <= waypointDistance)
         {
-            currentWaypoint =
-                (currentWaypoint + 1) % patrolPoints.Length;
-
+            currentWaypoint = (currentWaypoint + 1) % patrolPoints.Length;
             target = patrolPoints[currentWaypoint];
-
             if (target == null)
-            {
-                rb.linearVelocity = Vector2.zero;
-                return;
-            }
+                return Vector2.zero;
 
             direction = (Vector2)target.position - rb.position;
         }
 
-        rb.linearVelocity = direction.normalized * patrolSpeed;
+        return direction.sqrMagnitude > 0.0001f ? direction.normalized : Vector2.zero;
     }
 
-    void ChasePlayer()
+    private void StopMovement()
     {
-        if (player == null)
+        moveDir = Vector2.zero;
+        if (rb != null)
         {
             rb.linearVelocity = Vector2.zero;
+        }
+        ApplyAnimatorState();
+    }
+
+    private void ApplyAnimatorState()
+    {
+        if (animator == null)
             return;
+
+        bool isPouncing = currentState == DogState.Pounce;
+        bool isMoving = moveDir.sqrMagnitude > 0.0001f;
+
+        if (isMoving)
+        {
+            lastMoveDir = moveDir;
+            animator.SetBool("isWalking", true);
+            animator.SetFloat("InputX", moveDir.x);
+            animator.SetFloat("InputY", moveDir.y);
+            animator.SetFloat("LastInputX", lastMoveDir.x);
+            animator.SetFloat("LastInputY", lastMoveDir.y);
+        }
+        else
+        {
+            if (wasMoving)
+            {
+                animator.SetFloat("LastInputX", lastMoveDir.x);
+                animator.SetFloat("LastInputY", lastMoveDir.y);
+            }
+
+            animator.SetBool("isWalking", false);
+            animator.SetFloat("InputX", 0f);
+            animator.SetFloat("InputY", 0f);
+            animator.SetFloat("LastInputX", lastMoveDir.x);
+            animator.SetFloat("LastInputY", lastMoveDir.y);
         }
 
-        Vector2 direction =
-            ((Vector2)player.position - rb.position).normalized;
-
-        rb.linearVelocity = direction * chaseSpeed;
+        animator.SetBool("isPouncing", isPouncing);
+        wasMoving = isMoving;
     }
 
     void UpdateDetectionVisual()
@@ -291,18 +343,12 @@ void FixedUpdate()
         if (detectionVisual == null || playerWalking == null)
             return;
 
-        SpriteRenderer visualRenderer =
-            detectionVisual.GetComponent<SpriteRenderer>();
-
+        SpriteRenderer visualRenderer = detectionVisual.GetComponent<SpriteRenderer>();
         if (visualRenderer == null || visualRenderer.sprite == null)
             return;
 
-        float radius = playerWalking.IsSneaking
-            ? sneakingDetectionRadius
-            : detectionRadius;
-
+        float radius = playerWalking.IsSneaking ? sneakingDetectionRadius : detectionRadius;
         Vector2 spriteSize = visualRenderer.sprite.bounds.size;
-
         float diameter = radius * 2f;
 
         detectionVisual.localScale = new Vector3(
@@ -318,8 +364,7 @@ void FixedUpdate()
             return;
 
         hasCaughtPlayer = true;
-
-        rb.linearVelocity = Vector2.zero;
+        StopMovement();
 
         Debug.Log("DOG HAS CAUGHT THE PLAYER!");
 
@@ -334,7 +379,6 @@ void FixedUpdate()
     IEnumerator ResetCatch()
     {
         yield return new WaitForSeconds(2f);
-
         hasCaughtPlayer = false;
     }
 }
