@@ -1355,13 +1355,41 @@ PrefabInstance:
       propertyPath: m_Name
       value: GameController
       objectReference: {fileID: 0}
+    - target: {fileID: 5705683158503180487, guid: 1268ca6810502f74291def4b16edff20, type: 3}
+      propertyPath: bodyText
+      value: 
+      objectReference: {fileID: 1370226856}
+    - target: {fileID: 5705683158503180487, guid: 1268ca6810502f74291def4b16edff20, type: 3}
+      propertyPath: codexTabPanel
+      value: 
+      objectReference: {fileID: 1370226857}
+    - target: {fileID: 5705683158503180487, guid: 1268ca6810502f74291def4b16edff20, type: 3}
+      propertyPath: slotContainer
+      value: 
+      objectReference: {fileID: 1370226859}
+    - target: {fileID: 5705683158503180487, guid: 1268ca6810502f74291def4b16edff20, type: 3}
+      propertyPath: displayScrollRect
+      value: 
+      objectReference: {fileID: 1370226858}
+    - target: {fileID: 8064017076162810304, guid: 1268ca6810502f74291def4b16edff20, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8064017076162810304, guid: 1268ca6810502f74291def4b16edff20, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8064017076162810304, guid: 1268ca6810502f74291def4b16edff20, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 8064017076162810304, guid: 1268ca6810502f74291def4b16edff20, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 9.45793
+      value: 9.457916
       objectReference: {fileID: 0}
     - target: {fileID: 8064017076162810304, guid: 1268ca6810502f74291def4b16edff20, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -2.27951
+      value: -2.2795105
       objectReference: {fileID: 0}
     - target: {fileID: 8064017076162810304, guid: 1268ca6810502f74291def4b16edff20, type: 3}
       propertyPath: m_LocalPosition.z
@@ -1373,15 +1401,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8064017076162810304, guid: 1268ca6810502f74291def4b16edff20, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 8064017076162810304, guid: 1268ca6810502f74291def4b16edff20, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 8064017076162810304, guid: 1268ca6810502f74291def4b16edff20, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 8064017076162810304, guid: 1268ca6810502f74291def4b16edff20, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -3383,6 +3411,22 @@ PrefabInstance:
       propertyPath: m_SizeDelta.x
       value: -17
       objectReference: {fileID: 0}
+    - target: {fileID: 2198415340997686825, guid: 507c6795d0cdb1b45b8e99605135a756, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2198415340997686825, guid: 507c6795d0cdb1b45b8e99605135a756, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2198415340997686825, guid: 507c6795d0cdb1b45b8e99605135a756, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7366045466387763784, guid: 507c6795d0cdb1b45b8e99605135a756, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 7466741845730530532, guid: 507c6795d0cdb1b45b8e99605135a756, type: 3}
       propertyPath: m_Name
       value: UI
@@ -3484,6 +3528,38 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 507c6795d0cdb1b45b8e99605135a756, type: 3}
+--- !u!114 &1370226856 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7590143535448995497, guid: 507c6795d0cdb1b45b8e99605135a756, type: 3}
+  m_PrefabInstance: {fileID: 1370226855}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+--- !u!1 &1370226857 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4504571749685617318, guid: 507c6795d0cdb1b45b8e99605135a756, type: 3}
+  m_PrefabInstance: {fileID: 1370226855}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1370226858 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8368956819707678917, guid: 507c6795d0cdb1b45b8e99605135a756, type: 3}
+  m_PrefabInstance: {fileID: 1370226855}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1aa08ab6e0800fa44ae55d278d1423e3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.ScrollRect
+--- !u!224 &1370226859 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 105470735152913176, guid: 507c6795d0cdb1b45b8e99605135a756, type: 3}
+  m_PrefabInstance: {fileID: 1370226855}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1491933468
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -24794,10 +24870,10 @@ SceneRoots:
   - {fileID: 7012183051288250108}
   - {fileID: 519863042}
   - {fileID: 547429973}
-  - {fileID: 297377277}
   - {fileID: 1330131401}
   - {fileID: 1491933468}
   - {fileID: 1370226855}
+  - {fileID: 297377277}
   - {fileID: 398009031}
   - {fileID: 1912396249}
   - {fileID: 217014634}

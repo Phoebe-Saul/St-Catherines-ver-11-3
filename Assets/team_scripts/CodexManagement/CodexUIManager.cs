@@ -1,25 +1,26 @@
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-using TMPro;
 
 public class CodexUIManager : MonoBehaviour
 {
     public static CodexUIManager Instance { get; private set; }
 
-    [Header("Tab & Slot Container")]
+    [Header("Prefab Asset")]
+    [SerializeField] private GameObject slotButtonPrefab;
+
+    [Header("Scene UI References")]
+    [SerializeField] private GameObject codexPageRoot;
     [SerializeField] private GameObject codexTabPanel;
     [SerializeField] private Transform slotContainer;
-    [SerializeField] private CodexSlot slotTemplatePrefab;
-
-    [Header("Right-Side Display Box")]
     [SerializeField] private ScrollRect displayScrollRect;
     [SerializeField] private TMP_Text titleText;
     [SerializeField] private TMP_Text bodyText;
 
     private readonly List<CodexSlot> spawnedSlots = new List<CodexSlot>();
-    private CodexSlot currentSelectedSlot;
-    private bool wasTabActiveLastFrame;
+    private CodexEntryData selectedEntry;
+    private CodexSlot selectedSlot;
 
     private void Awake()
     {
@@ -27,28 +28,21 @@ public class CodexUIManager : MonoBehaviour
         {
             Instance = this;
         }
-        else
+        else if (Instance != this)
         {
             Destroy(gameObject);
         }
     }
 
-    private void Start()
+    private void OnEnable()
     {
-        wasTabActiveLastFrame = codexTabPanel != null && codexTabPanel.activeInHierarchy;
-        RefreshSlots(GetTopEntry());
-        HighlightCurrentSlot();
+        RefreshSlots(selectedEntry);
     }
 
-    private void Update()
+    private void Start()
     {
-        bool isTabActiveNow = codexTabPanel != null && codexTabPanel.activeInHierarchy;
-        if (isTabActiveNow && !wasTabActiveLastFrame)
-        {
-            RefreshSlots(GetTopEntry());
-            HighlightCurrentSlot();
-        }
-        wasTabActiveLastFrame = isTabActiveNow;
+        ClearDisplay();
+        RefreshSlots(selectedEntry);
     }
 
     public void SetTabVisible(bool visible)
@@ -58,95 +52,124 @@ public class CodexUIManager : MonoBehaviour
             codexTabPanel.SetActive(visible);
         }
 
-        wasTabActiveLastFrame = codexTabPanel != null && codexTabPanel.activeInHierarchy;
-
         if (visible)
         {
-            RefreshSlots(GetTopEntry());
-            HighlightCurrentSlot();
+            RefreshSlots(selectedEntry);
         }
     }
 
-    public void RefreshSlots(CodexEntryData highlightEntry)
+    public void RefreshSlots(CodexEntryData entryToSelect)
     {
-        if (slotContainer == null || slotTemplatePrefab == null || CodexManager.Instance == null)
+        if (slotContainer == null || slotButtonPrefab == null || CodexManager.Instance == null)
         {
             return;
         }
 
-        if (slotContainer.gameObject.scene.name == null)
+        for (int i = spawnedSlots.Count - 1; i >= 0; i--)
         {
-            Debug.LogWarning("[CodexUIManager] slotContainer is not a scene object; skipping slot refresh.", this);
-            return;
-        }
-
-        for (int i = slotContainer.childCount - 1; i >= 0; i--)
-        {
-            Transform child = slotContainer.GetChild(i);
-            if (child != null && child.gameObject.scene.name != null)
+            if (spawnedSlots[i] != null)
             {
-                Destroy(child.gameObject);
+                Destroy(spawnedSlots[i].gameObject);
             }
         }
         spawnedSlots.Clear();
-        currentSelectedSlot = null;
+        selectedSlot = null;
 
-        IReadOnlyList<CodexEntryData> entries = CodexManager.Instance.UnlockedEntries;
-        CodexEntryData entryToSelect = highlightEntry != null ? highlightEntry : GetTopEntry();
         CodexSlot slotToSelect = null;
+        IReadOnlyList<CodexEntryData> entries = CodexManager.Instance.UnlockedEntries;
 
         for (int i = 0; i < entries.Count; i++)
         {
             CodexEntryData entry = entries[i];
             if (entry == null) continue;
 
-            CodexSlot slot = Instantiate(slotTemplatePrefab, slotContainer);
-            slot.name = $"CodexSlot_{i}_{entry.GetDisplayTitle()}";
+            GameObject slotObj = Instantiate(slotButtonPrefab, slotContainer);
+            CodexSlot slot = slotObj.GetComponent<CodexSlot>();
 
-            slot.Bind(entry, this, entry.slotVisualPrefab);
-            spawnedSlots.Add(slot);
-
-            if (entryToSelect != null && entry == entryToSelect && slotToSelect == null)
+            if (slot != null)
             {
-                slotToSelect = slot;
+                slot.Bind(entry, this, entry.slotVisualPrefab);
+                spawnedSlots.Add(slot);
+
+                if (entryToSelect != null && AreSameEntry(entry, entryToSelect))
+                {
+                    slotToSelect = slot;
+                }
+            }
+            else
+            {
+                spawnedSlots.Add(null);
+
+                Button button = slotObj.GetComponentInChildren<Button>(true);
+                if (button != null)
+                {
+                    CodexEntryData capturedEntry = entry;
+                    button.onClick.AddListener(() => SelectEntry(capturedEntry, null));
+                }
+
+                TMP_Text label = slotObj.GetComponentInChildren<TMP_Text>(true);
+                if (label != null)
+                {
+                    label.text = entry.GetDisplayTitle();
+                }
             }
         }
 
-        if (slotContainer is RectTransform containerRect)
-        {
-            LayoutRebuilder.ForceRebuildLayoutImmediate(containerRect);
-        }
-
-        if (entryToSelect != null && slotToSelect != null)
+        if (entryToSelect != null)
         {
             SelectEntry(entryToSelect, slotToSelect);
         }
-        else
+        else if (spawnedSlots.Count > 0 && spawnedSlots[0] != null)
         {
-            ClearDisplayBox();
+            SelectEntry(spawnedSlots[0].EntryData, spawnedSlots[0]);
         }
+    }
+
+    public void OpenAndShowEntry(CodexEntryData entry)
+    {
+        if (codexPageRoot != null)
+        {
+            codexPageRoot.SetActive(true);
+        }
+
+        if (codexTabPanel != null)
+        {
+            codexTabPanel.SetActive(true);
+        }
+
+        RefreshSlots(entry);
+    }
+
+    public void SelectEntry(CodexEntryData entry)
+    {
+        CodexSlot matchingSlot = FindSlotForEntry(entry);
+        SelectEntry(entry, matchingSlot);
     }
 
     public void SelectEntry(CodexEntryData entry, CodexSlot clickedSlot)
     {
-        if (entry == null)
+        selectedEntry = entry;
+
+        if (clickedSlot == null && entry != null)
         {
-            ClearDisplayBox();
-            return;
+            clickedSlot = FindSlotForEntry(entry);
         }
 
         for (int i = 0; i < spawnedSlots.Count; i++)
         {
-            if (spawnedSlots[i] != null)
+            CodexSlot slot = spawnedSlots[i];
+            if (slot != null)
             {
-                spawnedSlots[i].SetSelected(spawnedSlots[i] == clickedSlot);
+                slot.SetSelected(slot == clickedSlot);
             }
         }
 
-        currentSelectedSlot = clickedSlot;
-        if (currentSelectedSlot != null)
+        selectedSlot = clickedSlot;
+
+        if (entry == null)
         {
-            currentSelectedSlot.SetSelected(true);
+            ClearDisplay();
+            return;
         }
 
         if (titleText != null)
@@ -159,97 +182,62 @@ public class CodexUIManager : MonoBehaviour
             bodyText.text = entry.GetBodyText();
         }
 
-        ResetScrollPosition();
+        ResetScrollPosition(displayScrollRect);
     }
 
-    public void OpenAndShowEntry(CodexEntryData entry)
-    {
-        if (codexTabPanel != null && !codexTabPanel.activeSelf)
-        {
-            codexTabPanel.SetActive(true);
-        }
-
-        wasTabActiveLastFrame = codexTabPanel != null && codexTabPanel.activeInHierarchy;
-
-        if (entry == null)
-        {
-            CodexEntryData topEntry = GetTopEntry();
-            if (topEntry != null)
-            {
-                RefreshSlots(topEntry);
-                HighlightCurrentSlot();
-            }
-            else
-            {
-                ClearDisplayBox();
-            }
-            return;
-        }
-
-        for (int i = 0; i < spawnedSlots.Count; i++)
-        {
-            if (spawnedSlots[i] != null && spawnedSlots[i].EntryData == entry)
-            {
-                SelectEntry(entry, spawnedSlots[i]);
-                return;
-            }
-        }
-
-        RefreshSlots(entry);
-        HighlightCurrentSlot();
-    }
-
-    public void ClearDisplayBox()
+    public void ClearDisplay()
     {
         if (titleText != null)
         {
-            titleText.text = string.Empty;
+            titleText.text = "";
         }
 
         if (bodyText != null)
         {
-            bodyText.text = string.Empty;
+            bodyText.text = "Select a codex entry to read.";
         }
-
-        ResetScrollPosition();
     }
 
-    private void ResetScrollPosition()
+    private CodexSlot FindSlotForEntry(CodexEntryData entry)
     {
-        if (displayScrollRect == null)
-        {
-            return;
-        }
+        if (entry == null) return null;
 
-        Canvas.ForceUpdateCanvases();
-
-        if (displayScrollRect.content != null)
-        {
-            LayoutRebuilder.ForceRebuildLayoutImmediate(displayScrollRect.content);
-        }
-
-        displayScrollRect.StopMovement();
-        displayScrollRect.verticalNormalizedPosition = 1f;
-    }
-
-    private void HighlightCurrentSlot()
-    {
         for (int i = 0; i < spawnedSlots.Count; i++)
         {
-            if (spawnedSlots[i] != null)
+            CodexSlot slot = spawnedSlots[i];
+            if (slot == null || slot.EntryData == null) continue;
+
+            if (AreSameEntry(slot.EntryData, entry))
             {
-                spawnedSlots[i].SetSelected(spawnedSlots[i] == currentSelectedSlot);
+                return slot;
             }
         }
+
+        return null;
     }
 
-    private CodexEntryData GetTopEntry()
+    private static bool AreSameEntry(CodexEntryData a, CodexEntryData b)
     {
-        if (CodexManager.Instance == null || CodexManager.Instance.UnlockedEntries.Count == 0)
+        if (a == null || b == null) return false;
+        if (a == b) return true;
+
+        if (!string.IsNullOrWhiteSpace(a.entryId) && !string.IsNullOrWhiteSpace(b.entryId))
         {
-            return null;
+            return a.entryId == b.entryId;
         }
 
-        return CodexManager.Instance.UnlockedEntries[0];
+        return a.GetDisplayTitle() == b.GetDisplayTitle();
+    }
+
+    private void ResetScrollPosition(ScrollRect scrollRect)
+    {
+        if (scrollRect == null) return;
+
+        Canvas.ForceUpdateCanvases();
+        if (scrollRect.content != null)
+        {
+            LayoutRebuilder.ForceRebuildLayoutImmediate(scrollRect.content);
+        }
+        scrollRect.verticalNormalizedPosition = 1f;
     }
 }

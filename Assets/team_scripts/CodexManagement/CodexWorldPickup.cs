@@ -1,3 +1,4 @@
+using System.Text;
 using UnityEngine;
 
 [RequireComponent(typeof(Collider2D))]
@@ -9,17 +10,64 @@ public class CodexWorldPickup : MonoBehaviour
     [SerializeField] private bool pickupOnTouch = false;
     [SerializeField] private bool destroyWorldObjectOnCollect = true;
 
+    [Header("Persistence")]
+    [SerializeField] private string pickupId;
+
     private bool playerInRange;
     private float spawnTime;
 
     private void Reset()
     {
         GetComponent<Collider2D>().isTrigger = true;
+        EnsurePickupId();
+    }
+
+    private void OnValidate()
+    {
+        if (!Application.isPlaying && string.IsNullOrWhiteSpace(pickupId))
+        {
+            EnsurePickupId();
+        }
+    }
+
+    [ContextMenu("Regenerate Pickup ID")]
+    private void EnsurePickupId()
+    {
+        string sceneName = gameObject.scene.IsValid() && !string.IsNullOrEmpty(gameObject.scene.name)
+            ? gameObject.scene.name
+            : "NoScene";
+
+        string hierarchyPath = GetHierarchyPath(transform);
+        pickupId = $"{sceneName}:{hierarchyPath}";
+    }
+
+    private static string GetHierarchyPath(Transform current)
+    {
+        StringBuilder sb = new StringBuilder(current.name);
+        while (current.parent != null)
+        {
+            current = current.parent;
+            sb.Insert(0, current.name + "/");
+        }
+        return sb.ToString();
     }
 
     private void Awake()
     {
         spawnTime = Time.time;
+    }
+
+    private void Start()
+    {
+        if (string.IsNullOrWhiteSpace(pickupId))
+        {
+            EnsurePickupId();
+        }
+
+        if (CodexManager.Instance != null && CodexManager.Instance.IsPickupCollected(pickupId))
+        {
+            gameObject.SetActive(false);
+        }
     }
 
     private void Update()
@@ -67,6 +115,11 @@ public class CodexWorldPickup : MonoBehaviour
         }
 
         CodexManager.Instance.UnlockEntry(entryPrefabOrData, openViewer: true);
+
+        if (!string.IsNullOrWhiteSpace(pickupId))
+        {
+            CodexManager.Instance.MarkPickupCollected(pickupId);
+        }
 
         if (destroyWorldObjectOnCollect)
         {
