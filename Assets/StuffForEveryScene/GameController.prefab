@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 8064017076162810304}
   - component: {fileID: 433222247135745375}
   - component: {fileID: 232808872843058073}
+  - component: {fileID: 5800525584945354299}
   m_Layer: 0
   m_Name: GameController
   m_TagString: Untagged
@@ -58,8 +59,27 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: '::'
   inventoryPanel: {fileID: 0}
+  inventoryPanelName: ItemSlots
   slotPrefab: {fileID: 5716564248464526087, guid: 4b2c41997fc3c0143b2af1ffd597986d, type: 3}
   slotCount: 12
   itemPrefabs: []
+  combinedPiece1And2Prefab: {fileID: 3622835504513384016, guid: 42d4f581377a7534f80e61248b8c7f09, type: 3}
+  combinedPiece1And3Prefab: {fileID: 3622835504513384016, guid: a8e952dfb00332c4abdd541dd43f2b2c, type: 3}
+  combinedPiece2And3Prefab: {fileID: 3622835504513384016, guid: 6e6d5aab2e0ec954a85fb322daaf9bb7, type: 3}
+  completedForestKeyPrefab: {fileID: 3622835504513384016, guid: 3fdcc796ab12bf14b8888e8090b73195, type: 3}
+  secondSlotHighlightDuration: 0.25
   playerTransform: {fileID: 0}
-  dropDistance: 1.2
+  dropDistance: 0
+--- !u!114 &5800525584945354299
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1016107783430599203}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 06efe3613e65c1b44a8c70907f1a3e5e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CodexManager
+  initialUnlockedEntries: []
