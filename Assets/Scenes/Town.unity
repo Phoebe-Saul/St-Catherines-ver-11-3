@@ -3680,6 +3680,7 @@ GameObject:
   - component: {fileID: 874777803}
   - component: {fileID: 874777802}
   - component: {fileID: 874777801}
+  - component: {fileID: 874777804}
   m_Layer: 0
   m_Name: SpinPlant (3)
   m_TagString: Untagged
@@ -3699,15 +3700,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dcca0554052c09142863e21c7e5270cc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SpinPlantHazard
-  minTeleportRadius: 2
-  maxTeleportRadius: 6
-  plantCooldown: 3
-  obstacleMask:
-    serializedVersion: 2
-    m_Bits: 0
-  flashDuration: 0.35
-  sporeTint: {r: 0.75, g: 0.35, b: 1, a: 1}
-  triggerRadius: 0.8
 --- !u!212 &874777802
 SpriteRenderer:
   m_ObjectHideFlags: 0
@@ -3781,6 +3773,27 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &874777804
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 874777800}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d656f704adf9c5341b72675a67897454, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SpinPlantHazard
+  minTeleportRadius: 2
+  maxTeleportRadius: 6
+  plantCooldown: 2.5
+  obstacleMask:
+    serializedVersion: 2
+    m_Bits: 0
+  flashDuration: 0.35
+  sporeTint: {r: 0.75, g: 0.3, b: 1, a: 1}
+  triggerRadius: 0.8
 --- !u!1 &883400850
 GameObject:
   m_ObjectHideFlags: 0
@@ -28961,6 +28974,7 @@ GameObject:
   - component: {fileID: 1105698354}
   - component: {fileID: 1105698353}
   - component: {fileID: 1105698352}
+  - component: {fileID: 1105698355}
   m_Layer: 0
   m_Name: SpinPlant (1)
   m_TagString: Untagged
@@ -28980,15 +28994,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dcca0554052c09142863e21c7e5270cc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SpinPlantHazard
-  minTeleportRadius: 2
-  maxTeleportRadius: 6
-  plantCooldown: 3
-  obstacleMask:
-    serializedVersion: 2
-    m_Bits: 0
-  flashDuration: 0.35
-  sporeTint: {r: 0.75, g: 0.35, b: 1, a: 1}
-  triggerRadius: 0.8
 --- !u!212 &1105698353
 SpriteRenderer:
   m_ObjectHideFlags: 0
@@ -29062,6 +29067,27 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1105698355
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1105698351}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d656f704adf9c5341b72675a67897454, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SpinPlantHazard
+  minTeleportRadius: 2
+  maxTeleportRadius: 6
+  plantCooldown: 2.5
+  obstacleMask:
+    serializedVersion: 2
+    m_Bits: 0
+  flashDuration: 0.35
+  sporeTint: {r: 0.75, g: 0.3, b: 1, a: 1}
+  triggerRadius: 0.8
 --- !u!1 &1135747632
 GameObject:
   m_ObjectHideFlags: 0
@@ -29073,6 +29099,7 @@ GameObject:
   - component: {fileID: 1135747635}
   - component: {fileID: 1135747634}
   - component: {fileID: 1135747633}
+  - component: {fileID: 1135747636}
   m_Layer: 0
   m_Name: SpinPlant (2)
   m_TagString: Untagged
@@ -29092,15 +29119,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dcca0554052c09142863e21c7e5270cc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SpinPlantHazard
-  minTeleportRadius: 2
-  maxTeleportRadius: 6
-  plantCooldown: 3
-  obstacleMask:
-    serializedVersion: 2
-    m_Bits: 0
-  flashDuration: 0.35
-  sporeTint: {r: 0.75, g: 0.35, b: 1, a: 1}
-  triggerRadius: 0.8
 --- !u!212 &1135747634
 SpriteRenderer:
   m_ObjectHideFlags: 0
@@ -29174,6 +29192,27 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1135747636
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1135747632}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d656f704adf9c5341b72675a67897454, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SpinPlantHazard
+  minTeleportRadius: 2
+  maxTeleportRadius: 6
+  plantCooldown: 2.5
+  obstacleMask:
+    serializedVersion: 2
+    m_Bits: 0
+  flashDuration: 0.35
+  sporeTint: {r: 0.75, g: 0.3, b: 1, a: 1}
+  triggerRadius: 0.8
 --- !u!1 &1136515615
 GameObject:
   m_ObjectHideFlags: 0
@@ -33768,15 +33807,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dcca0554052c09142863e21c7e5270cc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SpinPlantHazard
-  minTeleportRadius: 2
-  maxTeleportRadius: 6
-  plantCooldown: 3
-  obstacleMask:
-    serializedVersion: 2
-    m_Bits: 0
-  flashDuration: 0.35
-  sporeTint: {r: 0.75, g: 0.35, b: 1, a: 1}
-  triggerRadius: 0.8
 --- !u!212 &1799175438
 SpriteRenderer:
   m_ObjectHideFlags: 0
