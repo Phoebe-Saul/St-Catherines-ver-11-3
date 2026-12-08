@@ -15,6 +15,10 @@ public class InventoryController : MonoBehaviour
     public int slotCount = 12;
     public GameObject[] itemPrefabs; // Optional starting items
 
+    [Header("Slot Expansion")]
+    [SerializeField] private int startingUnlockedSlots = 4;
+    [SerializeField] private int maxUnlockedSlots = 12;
+
     [Header("Key Combination")]
     [SerializeField] private GameObject combinedPiece1And2Prefab;
     [SerializeField] private GameObject combinedPiece1And3Prefab;
@@ -31,10 +35,13 @@ public class InventoryController : MonoBehaviour
     private readonly List<int> slotQuantities = new List<int>();
     private readonly HashSet<string> collectedPickupIds = new HashSet<string>();
 
+    private int unlockedSlotCount;
     private int selectedSlotIndex = -1;
     private int combineSourceSlotIndex = -1;
     private bool isResolvingCombine = false;
     private bool hasInitializedData = false;
+
+    public int UnlockedSlotCount => unlockedSlotCount;
 
     private void Awake()
     {
@@ -51,7 +58,8 @@ public class InventoryController : MonoBehaviour
 
             DontDestroyOnLoad(gameObject);
             EnsureDataListsSized();
-            Debug.Log($"[InventoryController] Initialized persistent instance #{GetInstanceID()} in scene '{gameObject.scene.name}'.");
+            unlockedSlotCount = Mathf.Clamp(startingUnlockedSlots, 1, Mathf.Min(slotCount, maxUnlockedSlots));
+            Debug.Log($"[InventoryController] Initialized persistent instance #{GetInstanceID()} in scene '{gameObject.scene.name}' with {unlockedSlotCount}/{slotCount} unlocked slots.");
         }
         else if (Instance != this)
         {
@@ -173,6 +181,23 @@ public class InventoryController : MonoBehaviour
         hasInitializedData = true;
     }
 
+    public bool ExpandSlots(int additionalSlots)
+    {
+        if (additionalSlots <= 0) return false;
+
+        int cap = Mathf.Min(slotCount, maxUnlockedSlots);
+        if (unlockedSlotCount >= cap)
+        {
+            return false;
+        }
+
+        unlockedSlotCount = Mathf.Min(cap, unlockedSlotCount + additionalSlots);
+        EnsureDataListsSized();
+        RebuildSlotsForCurrentScene();
+        InventoryMessagePopup.Instance?.Show($"Inventory expanded to {unlockedSlotCount} slots!");
+        return true;
+    }
+
     public void RebuildSlotsForCurrentScene()
     {
         CancelCombineSelection();
@@ -196,7 +221,8 @@ public class InventoryController : MonoBehaviour
 
         spawnedSlots.Clear();
 
-        for (int i = 0; i < slotCount; i++)
+        int activeSlots = Mathf.Min(unlockedSlotCount, slotCount);
+        for (int i = 0; i < activeSlots; i++)
         {
             Slot slot = Instantiate(slotPrefab, inventoryPanel.transform).GetComponent<Slot>();
             slot.slotIndex = i;
@@ -235,11 +261,12 @@ public class InventoryController : MonoBehaviour
 
         ItemData incomingData = itemPrefabToAdd.GetComponent<ItemData>();
         int remaining = amount;
+        int activeSlots = Mathf.Min(unlockedSlotCount, slotCount);
 
         // 1. Stack into matching slots if stackable
         if (incomingData != null && incomingData.isStackable)
         {
-            for (int i = 0; i < slotCount; i++)
+            for (int i = 0; i < activeSlots; i++)
             {
                 if (slotItemPrefabs[i] == null || slotQuantities[i] <= 0) continue;
 
@@ -264,7 +291,7 @@ public class InventoryController : MonoBehaviour
         }
 
         // 2. Place remaining items into open slots
-        for (int i = 0; i < slotCount; i++)
+        for (int i = 0; i < activeSlots; i++)
         {
             if (slotItemPrefabs[i] == null || slotQuantities[i] <= 0)
             {

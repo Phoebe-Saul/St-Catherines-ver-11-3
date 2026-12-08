@@ -196381,7 +196381,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &585000442
 Transform:
   m_ObjectHideFlags: 0
@@ -235140,7 +235140,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3ebc149fd03f0435094aa5b990967c4b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Interactable
+  interactionType: 0
   dialogueTrigger: {fileID: 1626889428}
+  numberLock: {fileID: 0}
   interactionPrompt: {fileID: 1783373467}
 --- !u!61 &1626889430
 BoxCollider2D:
@@ -249104,7 +249106,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3ebc149fd03f0435094aa5b990967c4b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Interactable
+  interactionType: 0
   dialogueTrigger: {fileID: 1899384543}
+  numberLock: {fileID: 0}
   interactionPrompt: {fileID: 1136515615}
 --- !u!61 &1899384545
 BoxCollider2D:
@@ -254989,7 +254993,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::InventoryUIManager
   nameText: {fileID: 0}
   descriptionText: {fileID: 5473771224637530071}
-  previewAnimator: {fileID: 0}
+  previewObject: {fileID: 0}
+  previewImage: {fileID: 0}
+  clearPreviewOnExit: 0
 --- !u!114 &1392730514765264308
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -255833,6 +255839,7 @@ MonoBehaviour:
   - {fileID: 6742107944102989567}
   - {fileID: 8266027654694574772}
   tabMenuRoot: {fileID: 0}
+  codexTabIndex: -1
 --- !u!114 &2569753601851808219
 MonoBehaviour:
   m_ObjectHideFlags: 0

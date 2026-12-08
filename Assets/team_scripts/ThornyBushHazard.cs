@@ -16,6 +16,7 @@ public class ThornyBushHazard : MonoBehaviour
     [SerializeField] private AudioClip thornRustleClip;
 
     private float nextDamageTime;
+    private bool playerInside;
 
     private void Reset()
     {
@@ -28,15 +29,19 @@ public class ThornyBushHazard : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D other)
     {
-        Walking player = other.GetComponent<Walking>();
+        Walking player = other.GetComponentInParent<Walking>();
         if (player == null) return;
+
+        // Avoid re-triggering if multiple child colliders on Mary enter the same composite trigger
+        if (playerInside) return;
+        playerInside = true;
 
         player.SetHazardSlow(slowMultiplier);
         Debug.Log("Mary stepped into a thorny bush!");
 
         if (damageOnEnter)
         {
-            ApplyThornTick(other.gameObject);
+            ApplyThornTick(player.gameObject);
         }
 
         nextDamageTime = Time.time + tickInterval;
@@ -44,20 +49,24 @@ public class ThornyBushHazard : MonoBehaviour
 
     private void OnTriggerStay2D(Collider2D other)
     {
-        Walking player = other.GetComponent<Walking>();
-        if (player == null) return;
+        Walking player = other.GetComponentInParent<Walking>();
+        if (player == null || !playerInside) return;
 
         if (Time.time >= nextDamageTime)
         {
-            ApplyThornTick(other.gameObject);
+            ApplyThornTick(player.gameObject);
             nextDamageTime = Time.time + tickInterval;
         }
     }
 
     private void OnTriggerExit2D(Collider2D other)
     {
-        Walking player = other.GetComponent<Walking>();
+        Walking player = other.GetComponentInParent<Walking>();
         if (player == null) return;
+
+        // Only clear when the collider that entered exits, ignoring extra child hitboxes
+        if (!playerInside) return;
+        playerInside = false;
 
         player.SetHazardSlow(1f);
         Debug.Log("Mary escaped the thorny bush!");
@@ -70,7 +79,7 @@ public class ThornyBushHazard : MonoBehaviour
             audioSource.PlayOneShot(thornRustleClip);
         }
 
-        PlayerHealth health = playerObj.GetComponent<PlayerHealth>();
+        PlayerHealth health = playerObj.GetComponentInParent<PlayerHealth>();
         if (health != null)
         {
             health.TakeDamage(damagePerTick);
