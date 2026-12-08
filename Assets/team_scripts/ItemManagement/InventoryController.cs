@@ -1,0 +1,702 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using TMPro;
+
+public class InventoryController : MonoBehaviour
+{
+    public static InventoryController Instance;
+
+    [Header("Grid & Slot Setup")]
+    public GameObject inventoryPanel;
+    public string inventoryPanelName = "ItemSlots"; // Fallback lookup in new scenes
+    public GameObject slotPrefab;
+    public int slotCount = 12;
+    public GameObject[] itemPrefabs; // Optional starting items
+
+    [Header("Slot Expansion")]
+    [SerializeField] private int startingUnlockedSlots = 4;
+    [SerializeField] private int maxUnlockedSlots = 12;
+
+    [Header("Key Combination")]
+    [SerializeField] private GameObject combinedPiece1And2Prefab;
+    [SerializeField] private GameObject combinedPiece1And3Prefab;
+    [SerializeField] private GameObject combinedPiece2And3Prefab;
+    [SerializeField] private GameObject completedForestKeyPrefab;
+    [SerializeField] private float secondSlotHighlightDuration = 0.25f;
+
+    [Header("World Drop Settings")]
+    [SerializeField] private Transform playerTransform;
+    [SerializeField] private float dropDistance = 1.2f;
+
+    private readonly List<Slot> spawnedSlots = new List<Slot>();
+    private readonly List<GameObject> slotItemPrefabs = new List<GameObject>();
+    private readonly List<int> slotQuantities = new List<int>();
+    private readonly HashSet<string> collectedPickupIds = new HashSet<string>();
+
+    private int unlockedSlotCount;
+    private int selectedSlotIndex = -1;
+    private int combineSourceSlotIndex = -1;
+    private bool isResolvingCombine = false;
+    private bool hasInitializedData = false;
+
+    public int UnlockedSlotCount => unlockedSlotCount;
+
+    private void Awake()
+    {
+        if (Instance == null)
+        {
+            Instance = this;
+
+            // DontDestroyOnLoad only works on root GameObjects
+            if (transform.parent != null)
+            {
+                Debug.LogWarning($"[InventoryController] '{gameObject.name}' was child of '{transform.parent.name}'. Detaching to root before DontDestroyOnLoad.");
+                transform.SetParent(null, true);
+            }
+
+            DontDestroyOnLoad(gameObject);
+            EnsureDataListsSized();
+            unlockedSlotCount = Mathf.Clamp(startingUnlockedSlots, 1, Mathf.Min(slotCount, maxUnlockedSlots));
+            Debug.Log($"[InventoryController] Initialized persistent instance #{GetInstanceID()} in scene '{gameObject.scene.name}' with {unlockedSlotCount}/{slotCount} unlocked slots.");
+        }
+        else if (Instance != this)
+        {
+            Debug.Log($"[InventoryController] Destroying duplicate instance #{GetInstanceID()} in scene '{gameObject.scene.name}'. Keeping #{Instance.GetInstanceID()}.");
+            Destroy(gameObject);
+            return;
+        }
+    }
+
+    private void OnEnable()
+    {
+        SceneManager.sceneLoaded += OnSceneLoaded;
+    }
+
+    private void OnDisable()
+    {
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+    }
+
+    private void Start()
+    {
+        if (!hasInitializedData)
+        {
+            InitializeStartingData();
+        }
+
+        RebuildSlotsForCurrentScene();
+    }
+
+    private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        int nonNullCount = GetNonNullItemCount();
+        Debug.Log($"[InventoryController] OnSceneLoaded '{scene.name}' (mode={mode}) on instance #{GetInstanceID()}. Stored items before rebuild: {nonNullCount}");
+        StartCoroutine(RestoreSceneUIFrameDelayed(scene));
+    }
+
+    private IEnumerator RestoreSceneUIFrameDelayed(Scene scene)
+    {
+        // Wait one frame so newly loaded scene objects finish Awake/Start
+        yield return null;
+
+        ResolveSceneReferences();
+        RebuildSlotsForCurrentScene();
+        Debug.Log($"[InventoryController] After rebuild in '{scene.name}': stored items={GetNonNullItemCount()}, spawnedSlots={spawnedSlots.Count}, panel={(inventoryPanel != null ? inventoryPanel.name : "NULL")}");
+    }
+
+    private int GetNonNullItemCount()
+    {
+        int count = 0;
+        for (int i = 0; i < slotItemPrefabs.Count; i++)
+        {
+            if (slotItemPrefabs[i] != null && slotQuantities[i] > 0)
+            {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    private void ResolveSceneReferences()
+    {
+        if (inventoryPanel == null && !string.IsNullOrEmpty(inventoryPanelName))
+        {
+            inventoryPanel = FindSceneObjectByNameIncludingInactive(inventoryPanelName);
+        }
+
+        if (playerTransform == null)
+        {
+            GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
+            if (playerObj != null)
+            {
+                playerTransform = playerObj.transform;
+            }
+        }
+    }
+
+    private GameObject FindSceneObjectByNameIncludingInactive(string targetName)
+    {
+        GameObject[] allObjects = Resources.FindObjectsOfTypeAll<GameObject>();
+        for (int i = 0; i < allObjects.Length; i++)
+        {
+            GameObject obj = allObjects[i];
+            if (obj == null) continue;
+            if (!obj.scene.IsValid() || !obj.scene.isLoaded) continue;
+            if (obj.name == targetName) return obj;
+        }
+        return null;
+    }
+
+    private void EnsureDataListsSized()
+    {
+        while (slotItemPrefabs.Count < slotCount)
+        {
+            slotItemPrefabs.Add(null);
+        }
+        while (slotQuantities.Count < slotCount)
+        {
+            slotQuantities.Add(0);
+        }
+    }
+
+    private void InitializeStartingData()
+    {
+        EnsureDataListsSized();
+
+        if (itemPrefabs != null)
+        {
+            int count = Mathf.Min(slotCount, itemPrefabs.Length);
+            for (int i = 0; i < count; i++)
+            {
+                if (itemPrefabs[i] != null)
+                {
+                    slotItemPrefabs[i] = itemPrefabs[i];
+                    slotQuantities[i] = 1;
+                }
+            }
+        }
+
+        hasInitializedData = true;
+    }
+
+    public bool ExpandSlots(int additionalSlots)
+    {
+        if (additionalSlots <= 0) return false;
+
+        int cap = Mathf.Min(slotCount, maxUnlockedSlots);
+        if (unlockedSlotCount >= cap)
+        {
+            return false;
+        }
+
+        unlockedSlotCount = Mathf.Min(cap, unlockedSlotCount + additionalSlots);
+        EnsureDataListsSized();
+        RebuildSlotsForCurrentScene();
+        InventoryMessagePopup.Instance?.Show($"Inventory expanded to {unlockedSlotCount} slots!");
+        return true;
+    }
+
+    public void RebuildSlotsForCurrentScene()
+    {
+        CancelCombineSelection();
+        EnsureDataListsSized();
+
+        if (inventoryPanel == null && !string.IsNullOrEmpty(inventoryPanelName))
+        {
+            inventoryPanel = FindSceneObjectByNameIncludingInactive(inventoryPanelName);
+        }
+
+        if (inventoryPanel == null || slotPrefab == null)
+        {
+            Debug.LogWarning($"[InventoryController] Missing inventoryPanel ({inventoryPanel}) or slotPrefab ({slotPrefab}) in current scene.");
+            return;
+        }
+
+        for (int c = inventoryPanel.transform.childCount - 1; c >= 0; c--)
+        {
+            Destroy(inventoryPanel.transform.GetChild(c).gameObject);
+        }
+
+        spawnedSlots.Clear();
+
+        int activeSlots = Mathf.Min(unlockedSlotCount, slotCount);
+        for (int i = 0; i < activeSlots; i++)
+        {
+            Slot slot = Instantiate(slotPrefab, inventoryPanel.transform).GetComponent<Slot>();
+            slot.slotIndex = i;
+            spawnedSlots.Add(slot);
+
+            GameObject prefabToRestore = slotItemPrefabs[i];
+            int qty = slotQuantities[i];
+
+            if (prefabToRestore != null && qty > 0)
+            {
+                SpawnVisualItemInSlot(i, prefabToRestore, qty);
+            }
+        }
+
+        selectedSlotIndex = -1;
+    }
+
+    // Called by WorldPickup when pressing E
+    public bool AddItem(GameObject itemPrefabToAdd, int amount = 1)
+    {
+        EnsureDataListsSized();
+
+        if (itemPrefabToAdd == null)
+        {
+            Debug.LogWarning("[InventoryController] AddItem was called with a NULL prefab! Check WorldPickup's item reference.");
+            return false;
+        }
+
+        if (itemPrefabToAdd.scene.IsValid())
+        {
+            Debug.LogWarning($"[InventoryController] Rejected scene object '{itemPrefabToAdd.name}'. Pass a Project prefab asset instead.");
+            return false;
+        }
+
+        if (amount <= 0) return false;
+
+        ItemData incomingData = itemPrefabToAdd.GetComponent<ItemData>();
+        int remaining = amount;
+        int activeSlots = Mathf.Min(unlockedSlotCount, slotCount);
+
+        // 1. Stack into matching slots if stackable
+        if (incomingData != null && incomingData.isStackable)
+        {
+            for (int i = 0; i < activeSlots; i++)
+            {
+                if (slotItemPrefabs[i] == null || slotQuantities[i] <= 0) continue;
+
+                ItemData existingData = slotItemPrefabs[i].GetComponent<ItemData>();
+                if (existingData != null && existingData.itemName == incomingData.itemName && slotQuantities[i] < incomingData.maxStackSize)
+                {
+                    int space = incomingData.maxStackSize - slotQuantities[i];
+                    int toMove = Mathf.Min(space, remaining);
+                    slotQuantities[i] += toMove;
+                    remaining -= toMove;
+
+                    if (i < spawnedSlots.Count)
+                    {
+                        UpdateSlotQuantityText(i);
+                    }
+
+                    Debug.Log($"[InventoryController] Stacked '{itemPrefabToAdd.name}' into slot {i}. New qty={slotQuantities[i]} on instance #{GetInstanceID()}.");
+
+                    if (remaining <= 0) return true;
+                }
+            }
+        }
+
+        // 2. Place remaining items into open slots
+        for (int i = 0; i < activeSlots; i++)
+        {
+            if (slotItemPrefabs[i] == null || slotQuantities[i] <= 0)
+            {
+                int cap = (incomingData != null && incomingData.isStackable) ? incomingData.maxStackSize : 1;
+                int toPlace = Mathf.Min(cap, remaining);
+
+                slotItemPrefabs[i] = itemPrefabToAdd;
+                slotQuantities[i] = toPlace;
+
+                if (i < spawnedSlots.Count)
+                {
+                    SpawnVisualItemInSlot(i, itemPrefabToAdd, toPlace);
+                }
+
+                Debug.Log($"[InventoryController] Added '{itemPrefabToAdd.name}' (qty={toPlace}, isSceneObj={itemPrefabToAdd.scene.IsValid()}) to slot {i} on instance #{GetInstanceID()}.");
+
+                remaining -= toPlace;
+
+                if (remaining <= 0) return true;
+            }
+        }
+
+        if (remaining == amount)
+        {
+            Debug.Log("Inventory is full!");
+            InventoryMessagePopup.Instance?.Show("Inventory is full.");
+            return false;
+        }
+
+        return true;
+    }
+
+    private void SpawnVisualItemInSlot(int index, GameObject itemPrefab, int quantity)
+    {
+        if (index < 0 || index >= spawnedSlots.Count || spawnedSlots[index] == null || itemPrefab == null) return;
+
+        bool isSceneObj = itemPrefab.scene.IsValid();
+        if (isSceneObj)
+        {
+            Debug.LogWarning($"[InventoryController] '{itemPrefab.name}' is a SCENE object, not a Project prefab! Swap it to a prefab asset.");
+        }
+
+        GameObject item = Instantiate(itemPrefab, spawnedSlots[index].transform);
+        RectTransform rect = item.GetComponent<RectTransform>();
+        if (rect != null)
+        {
+            rect.anchoredPosition = Vector2.zero;
+            rect.localScale = Vector3.one;
+        }
+
+        spawnedSlots[index].currentItem = item;
+        UpdateSlotQuantityText(index);
+    }
+
+    public void SelectSlot(int index)
+    {
+        if (index < 0 || index >= spawnedSlots.Count || spawnedSlots[index] == null || spawnedSlots[index].currentItem == null)
+        {
+            selectedSlotIndex = -1;
+            return;
+        }
+
+        selectedSlotIndex = index;
+    }
+
+    public void StartCombineWithSelectedSlot()
+    {
+        if (isResolvingCombine) return;
+
+        if (selectedSlotIndex < 0 || selectedSlotIndex >= slotCount || slotItemPrefabs[selectedSlotIndex] == null)
+        {
+            return;
+        }
+
+        CancelCombineSelection();
+        combineSourceSlotIndex = selectedSlotIndex;
+
+        if (combineSourceSlotIndex < spawnedSlots.Count && spawnedSlots[combineSourceSlotIndex] != null)
+        {
+            spawnedSlots[combineSourceSlotIndex].SetCombineHighlight(true);
+        }
+    }
+
+    public bool TryHandleCombineSlotClick(int clickedIndex)
+    {
+        if (isResolvingCombine) return true;
+        if (combineSourceSlotIndex < 0) return false;
+
+        if (clickedIndex == combineSourceSlotIndex)
+        {
+            CancelCombineSelection();
+            return true;
+        }
+
+        if (clickedIndex < 0 || clickedIndex >= slotCount || slotItemPrefabs[clickedIndex] == null)
+        {
+            CancelCombineSelection();
+            return true;
+        }
+
+        StartCoroutine(HighlightSecondSlotAndCombine(combineSourceSlotIndex, clickedIndex));
+        return true;
+    }
+
+    private IEnumerator HighlightSecondSlotAndCombine(int firstIndex, int secondIndex)
+    {
+        isResolvingCombine = true;
+
+        if (secondIndex >= 0 && secondIndex < spawnedSlots.Count && spawnedSlots[secondIndex] != null)
+        {
+            spawnedSlots[secondIndex].FlashCombineHighlight(secondSlotHighlightDuration);
+        }
+
+        yield return new WaitForSeconds(secondSlotHighlightDuration);
+
+        if (firstIndex >= 0 && firstIndex < spawnedSlots.Count && spawnedSlots[firstIndex] != null)
+        {
+            spawnedSlots[firstIndex].SetCombineHighlight(false);
+        }
+
+        combineSourceSlotIndex = -1;
+        ResolvePairwiseCombine(firstIndex, secondIndex);
+        isResolvingCombine = false;
+    }
+
+    private void ResolvePairwiseCombine(int slotA, int slotB)
+    {
+        if (slotA < 0 || slotA >= slotCount || slotB < 0 || slotB >= slotCount) return;
+        if (slotItemPrefabs[slotA] == null || slotItemPrefabs[slotB] == null) return;
+
+        ItemData dataA = slotItemPrefabs[slotA].GetComponent<ItemData>();
+        ItemData dataB = slotItemPrefabs[slotB].GetComponent<ItemData>();
+
+        if (dataA == null || dataB == null || string.IsNullOrEmpty(dataA.keyId) || string.IsNullOrEmpty(dataB.keyId))
+        {
+            InventoryMessagePopup.Instance?.Show("Nothing happened.");
+            return;
+        }
+
+        string idA = dataA.keyId;
+        string idB = dataB.keyId;
+
+        bool aIsPiece = idA.StartsWith("forest_key_piece_");
+        bool bIsPiece = idB.StartsWith("forest_key_piece_");
+        bool aIsCombinedPiece = idA == "forest_key_combined_piece";
+        bool bIsCombinedPiece = idB == "forest_key_combined_piece";
+
+        // Case 1: Two distinct individual key pieces -> pick the matching pair prefab
+        if (aIsPiece && bIsPiece && idA != idB)
+        {
+            GameObject matchingPairPrefab = GetCombinedPrefabForPair(idA, idB);
+            if (matchingPairPrefab == null)
+            {
+                Debug.LogWarning($"[InventoryController] Missing combined piece prefab for pair '{idA}' + '{idB}'!");
+                InventoryMessagePopup.Instance?.Show("Nothing happened.");
+                return;
+            }
+
+            RemoveHigherSlotFirst(slotA, slotB);
+            AddItem(matchingPairPrefab, 1);
+            return;
+        }
+
+        // Case 2: Any combined 2-piece item + remaining individual key piece -> complete Forest Key
+        if ((aIsCombinedPiece && bIsPiece) || (bIsCombinedPiece && aIsPiece))
+        {
+            if (completedForestKeyPrefab == null)
+            {
+                Debug.LogWarning("[InventoryController] completedForestKeyPrefab is not assigned!");
+                InventoryMessagePopup.Instance?.Show("Nothing happened.");
+                return;
+            }
+
+            RemoveHigherSlotFirst(slotA, slotB);
+            AddItem(completedForestKeyPrefab, 1);
+            return;
+        }
+
+        InventoryMessagePopup.Instance?.Show("Nothing happened.");
+    }
+
+    private GameObject GetCombinedPrefabForPair(string idA, string idB)
+    {
+        bool has1 = idA == "forest_key_piece_1" || idB == "forest_key_piece_1";
+        bool has2 = idA == "forest_key_piece_2" || idB == "forest_key_piece_2";
+        bool has3 = idA == "forest_key_piece_3" || idB == "forest_key_piece_3";
+
+        if (has1 && has2) return combinedPiece1And2Prefab;
+        if (has1 && has3) return combinedPiece1And3Prefab;
+        if (has2 && has3) return combinedPiece2And3Prefab;
+
+        return null;
+    }
+
+    private void RemoveHigherSlotFirst(int slotA, int slotB)
+    {
+        if (slotA > slotB)
+        {
+            RemoveFromSlot(slotA, 1);
+            RemoveFromSlot(slotB, 1);
+        }
+        else
+        {
+            RemoveFromSlot(slotB, 1);
+            RemoveFromSlot(slotA, 1);
+        }
+    }
+
+    private void CancelCombineSelection()
+    {
+        if (combineSourceSlotIndex >= 0 && combineSourceSlotIndex < spawnedSlots.Count && spawnedSlots[combineSourceSlotIndex] != null)
+        {
+            spawnedSlots[combineSourceSlotIndex].SetCombineHighlight(false);
+        }
+        combineSourceSlotIndex = -1;
+    }
+
+    public bool HasKeys(string targetKeyId, int requiredAmount)
+    {
+        if (string.IsNullOrEmpty(targetKeyId) || requiredAmount <= 0) return false;
+
+        int total = 0;
+        for (int i = 0; i < slotCount; i++)
+        {
+            if (slotItemPrefabs[i] == null || slotQuantities[i] <= 0) continue;
+            ItemData data = slotItemPrefabs[i].GetComponent<ItemData>();
+            if (data != null && data.keyId == targetKeyId)
+            {
+                total += slotQuantities[i];
+                if (total >= requiredAmount) return true;
+            }
+        }
+
+        return false;
+    }
+
+    public bool ConsumeKey(string targetKeyId, int amountToRemove)
+    {
+        if (!HasKeys(targetKeyId, amountToRemove)) return false;
+
+        int remaining = amountToRemove;
+        for (int i = 0; i < slotCount && remaining > 0; i++)
+        {
+            if (slotItemPrefabs[i] == null || slotQuantities[i] <= 0) continue;
+            ItemData data = slotItemPrefabs[i].GetComponent<ItemData>();
+            if (data == null || data.keyId != targetKeyId) continue;
+
+            int take = Mathf.Min(slotQuantities[i], remaining);
+            RemoveFromSlot(i, take);
+            remaining -= take;
+        }
+
+        return remaining == 0;
+    }
+
+    // Hook to your "Use" UI button
+    public void UseSelectedItem()
+    {
+        if (selectedSlotIndex < 0 || selectedSlotIndex >= slotCount) return;
+        if (slotItemPrefabs[selectedSlotIndex] == null) return;
+
+        ItemData data = slotItemPrefabs[selectedSlotIndex].GetComponent<ItemData>();
+        if (data != null && !string.IsNullOrEmpty(data.keyId))
+        {
+            if (data.keyId.StartsWith("forest_key_piece_") || data.keyId == "forest_key_combined_piece")
+            {
+                InventoryMessagePopup.Instance?.Show("Nothing happened.");
+                return;
+            }
+
+            if (data.keyId == "forest_key")
+            {
+                if (WestGateLock.ActiveGateInRange == null)
+                {
+                    InventoryMessagePopup.Instance?.Show("You can't use the item here.");
+                    return;
+                }
+
+                WestGateLock.ActiveGateInRange.UnlockWithKey();
+                ConsumeOneFromSelectedSlot();
+                return;
+            }
+        }
+
+        if (data != null)
+        {
+            Debug.Log($"Used {data.itemName}");
+        }
+
+        ConsumeOneFromSelectedSlot();
+    }
+
+    // Hook to your "Drop" UI button
+    public void DropSelectedItem()
+    {
+        if (selectedSlotIndex < 0 || selectedSlotIndex >= slotCount) return;
+        if (slotItemPrefabs[selectedSlotIndex] == null) return;
+
+        if (playerTransform == null)
+        {
+            GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
+            if (playerObj != null) playerTransform = playerObj.transform;
+        }
+
+        GameObject uiPrefabToDrop = slotItemPrefabs[selectedSlotIndex];
+        ItemData data = uiPrefabToDrop.GetComponent<ItemData>();
+
+        if (data != null && data.worldPrefab != null && playerTransform != null)
+        {
+            Vector3 dropPos = playerTransform.position + (Vector3)(playerTransform.up * dropDistance);
+            GameObject dropped = Instantiate(data.worldPrefab, dropPos, Quaternion.identity);
+            Debug.Log($"[InventoryController] Dropped '{dropped.name}' at {dropPos} with UI prefab '{uiPrefabToDrop.name}'.");
+
+            if (dropped.TryGetComponent(out WorldPickup pickup))
+            {
+                pickup.SetItem(uiPrefabToDrop, 1);
+            }
+        }
+        else
+        {
+            Debug.LogWarning($"[InventoryController] Drop skipped world spawn: data={(data != null)}, worldPrefab={(data?.worldPrefab != null)}, player={(playerTransform != null)}");
+        }
+
+        ConsumeOneFromSelectedSlot();
+    }
+
+    private void ConsumeOneFromSelectedSlot()
+    {
+        if (selectedSlotIndex < 0 || selectedSlotIndex >= slotCount) return;
+        RemoveFromSlot(selectedSlotIndex, 1);
+    }
+
+    private void UpdateSlotQuantityText(int index)
+    {
+        if (index < 0 || index >= spawnedSlots.Count) return;
+        GameObject itemObj = spawnedSlots[index].currentItem;
+        if (itemObj == null) return;
+
+        TMP_Text qtyText = itemObj.GetComponentInChildren<TMP_Text>();
+        if (qtyText != null)
+        {
+            bool showCount = slotQuantities[index] > 1;
+            qtyText.text = showCount ? slotQuantities[index].ToString() : "";
+            qtyText.gameObject.SetActive(showCount);
+        }
+    }
+
+    public int SlotCount => slotCount;
+
+    public GameObject GetSlotItemPrefab(int index)
+    {
+        if (index < 0 || index >= slotItemPrefabs.Count) return null;
+        return slotItemPrefabs[index];
+    }
+
+    public int GetSlotQuantity(int index)
+    {
+        if (index < 0 || index >= slotQuantities.Count) return 0;
+        return slotQuantities[index];
+    }
+
+    public void RemoveFromSlot(int index, int amount)
+    {
+        if (index < 0 || index >= slotCount || amount <= 0) return;
+        if (slotItemPrefabs[index] == null) return;
+
+        slotQuantities[index] -= amount;
+        if (slotQuantities[index] <= 0)
+        {
+            if (index < spawnedSlots.Count && spawnedSlots[index].currentItem != null)
+            {
+                Destroy(spawnedSlots[index].currentItem);
+                spawnedSlots[index].currentItem = null;
+            }
+
+            slotItemPrefabs[index] = null;
+            slotQuantities[index] = 0;
+
+            if (selectedSlotIndex == index)
+            {
+                selectedSlotIndex = -1;
+                InventoryUIManager.Instance?.ClearHoverInfo();
+                InventoryUIManager.Instance?.ClearPreview();
+            }
+        }
+        else if (index < spawnedSlots.Count)
+        {
+            UpdateSlotQuantityText(index);
+        }
+    }
+
+    public bool IsPickupCollected(string pickupId)
+    {
+        if (string.IsNullOrWhiteSpace(pickupId)) return false;
+        return collectedPickupIds.Contains(pickupId);
+    }
+
+    public void MarkPickupCollected(string pickupId)
+    {
+        if (string.IsNullOrWhiteSpace(pickupId)) return;
+        collectedPickupIds.Add(pickupId);
+    }
+
+    public void ClearCollectedPickups()
+    {
+        collectedPickupIds.Clear();
+    }
+}
