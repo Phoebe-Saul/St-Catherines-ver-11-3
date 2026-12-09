@@ -1,4 +1,3 @@
-
 using UnityEngine;
 
 public class TownspersonAI : MonoBehaviour
@@ -58,7 +57,7 @@ private bool playerDetected;
         if(SafeZone.IsPlayerSafe){
             playerDetected = false;
             isChasing = false;
-            lostPlayerTime = 0f;
+            lostPlayerTimer = 0f;
         }
         else{
             playerDetected = CanSeePlayer();
@@ -144,7 +143,7 @@ private bool playerDetected;
         if (flashlightBeam == null || playerWalking == null)
             return;
 
-        if (playerWalking.IsSneaking)
+        if (playerWalking.IsSneaking && !isChasing)
         {
             flashlightBeam.localScale = sneakBeamScale;
         }
@@ -168,8 +167,9 @@ private bool playerDetected;
         float distanceToPlayer =
             Vector2.Distance(transform.position, player.position);
 
-        float currentRange = playerWalking.IsSneaking ? sneakRange : normalRange;
-        float currentAngle = playerWalking.IsSneaking ? sneakAngle : normalAngle;
+        bool useSneakVision = playerWalking.IsSneaking && !isChasing;
+        float currentRange = useSneakVision ? sneakRange : normalRange;
+        float currentAngle = useSneakVision ? sneakAngle : normalAngle;
 
         if (distanceToPlayer > currentRange)
             return false;

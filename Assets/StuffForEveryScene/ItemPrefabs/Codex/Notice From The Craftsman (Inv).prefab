@@ -51,6 +51,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CodexEntryData
   entryId: 
   entryTitle: Letter From The Craftsman
+  popupMessage: Added "Letter From The Craftsman" to the codex.
   slotVisualPrefab: {fileID: 0}
   sourceTextFile: {fileID: 0}
   inspectorBodyText: "- A letter stamped by the village craftsman:\n\n\"Paul,\n\nI

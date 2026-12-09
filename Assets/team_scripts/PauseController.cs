@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
+using UnityEngine.EventSystems;
 
 public class PauseController : MonoBehaviour
 {
@@ -14,6 +15,7 @@ public class PauseController : MonoBehaviour
     public GameObject confirmationPanel;
     public GameObject settingsMessagePanel;
     public GameObject loadMessagePanel;
+    public GameObject loadGamePanel;
 
     [Header("Other Menus")]
     public GameObject tabMenu;
@@ -24,9 +26,25 @@ public class PauseController : MonoBehaviour
         IsGamePaused = pause;
     }
 
+    private bool IsAnyPauseSubpanelOpen()
+    {
+        return (confirmationPanel != null && confirmationPanel.activeSelf) ||
+               (settingsMessagePanel != null && settingsMessagePanel.activeSelf) ||
+               (loadMessagePanel != null && loadMessagePanel.activeSelf) ||
+               (loadGamePanel != null && loadGamePanel.activeSelf);
+    }
+
+    private void ClearSelectedUIButton()
+    {
+        if (EventSystem.current != null)
+        {
+            EventSystem.current.SetSelectedGameObject(null);
+        }
+    }
+
     void Start()
     {
-        bool isOpen = pauseMenuUI != null && pauseMenuUI.activeSelf;
+        bool isOpen = (pauseMenuUI != null && pauseMenuUI.activeSelf) || IsAnyPauseSubpanelOpen();
         IsGamePaused = isOpen;
         Time.timeScale = isOpen ? 0f : 1f;
     }
@@ -35,7 +53,7 @@ public class PauseController : MonoBehaviour
     {
         if (pauseMenuUI != null)
         {
-            IsGamePaused = pauseMenuUI.activeSelf;
+            IsGamePaused = pauseMenuUI.activeSelf || IsAnyPauseSubpanelOpen();
         }
 
         if (Input.GetKeyDown(KeyCode.Escape))
@@ -57,6 +75,11 @@ public class PauseController : MonoBehaviour
                 HideLoadMessage();
                 return;
             }
+            if (loadGamePanel != null && loadGamePanel.activeSelf)
+            {
+                HideLoadGamePanel();
+                return;
+            }
 
             if (IsGamePaused)
             {
@@ -74,9 +97,11 @@ public class PauseController : MonoBehaviour
         if (confirmationPanel != null) confirmationPanel.SetActive(false);
         if (loadMessagePanel != null) loadMessagePanel.SetActive(false);
         if (settingsMessagePanel != null) settingsMessagePanel.SetActive(false);
+        if (loadGamePanel != null) loadGamePanel.SetActive(false);
         if (pauseButtonsPanel != null) pauseButtonsPanel.SetActive(true);
         if (pauseMenuUI != null) pauseMenuUI.SetActive(false);
 
+        ClearSelectedUIButton();
         Time.timeScale = 1f;
         IsGamePaused = false;
     }
@@ -99,6 +124,7 @@ public class PauseController : MonoBehaviour
         if (confirmationPanel != null) confirmationPanel.SetActive(false);
         if (loadMessagePanel != null) loadMessagePanel.SetActive(false);
         if (settingsMessagePanel != null) settingsMessagePanel.SetActive(false);
+        if (loadGamePanel != null) loadGamePanel.SetActive(false);
         if (pauseButtonsPanel != null) pauseButtonsPanel.SetActive(true);
 
         if (pauseMenuUI != null)
@@ -106,6 +132,7 @@ public class PauseController : MonoBehaviour
             pauseMenuUI.SetActive(true);
         }
 
+        ClearSelectedUIButton();
         Time.timeScale = 0f;
         IsGamePaused = true;
     }
@@ -113,6 +140,45 @@ public class PauseController : MonoBehaviour
     public void LoadMenu()
     {
         Debug.Log("Loadmenu");
+    }
+
+    public void OpenLoadGamePanel()
+    {
+        Debug.Log("OpenLoadGamePanel called");
+
+        if (pauseMenuUI != null && !pauseMenuUI.activeSelf)
+        {
+            pauseMenuUI.SetActive(true);
+        }
+        if (pauseButtonsPanel != null) pauseButtonsPanel.SetActive(false);
+        if (confirmationPanel != null) confirmationPanel.SetActive(false);
+        if (loadMessagePanel != null) loadMessagePanel.SetActive(false);
+        if (settingsMessagePanel != null) settingsMessagePanel.SetActive(false);
+
+        if (loadGamePanel != null)
+        {
+            loadGamePanel.SetActive(true);
+            LoadGameUI loadUI = loadGamePanel.GetComponent<LoadGameUI>();
+            if (loadUI != null)
+            {
+                loadUI.RefreshSlots();
+            }
+        }
+
+        ClearSelectedUIButton();
+        Time.timeScale = 0f;
+        IsGamePaused = true;
+    }
+
+    public void HideLoadGamePanel()
+    {
+        if (loadGamePanel != null) loadGamePanel.SetActive(false);
+        if (pauseButtonsPanel != null) pauseButtonsPanel.SetActive(true);
+        if (pauseMenuUI != null) pauseMenuUI.SetActive(true);
+
+        ClearSelectedUIButton();
+        Time.timeScale = 0f;
+        IsGamePaused = true;
     }
 
     public void PromptQuitToMenu()
@@ -125,6 +191,7 @@ public class PauseController : MonoBehaviour
         {
             confirmationPanel.SetActive(true);
         }
+        ClearSelectedUIButton();
     }
 
     public void HideConfirmation()
@@ -137,30 +204,35 @@ public class PauseController : MonoBehaviour
         {
             pauseButtonsPanel.SetActive(true);
         }
+        ClearSelectedUIButton();
     }
 
     public void PromptLoadMessage()
     {
         if (pauseButtonsPanel != null) pauseButtonsPanel.SetActive(false);
         if (loadMessagePanel != null) loadMessagePanel.SetActive(true);
+        ClearSelectedUIButton();
     }
 
     public void HideLoadMessage()
     {
         if (loadMessagePanel != null) loadMessagePanel.SetActive(false);
         if (pauseButtonsPanel != null) pauseButtonsPanel.SetActive(true);
+        ClearSelectedUIButton();
     }
 
     public void PromptSettingsMessage()
     {
         if (pauseButtonsPanel != null) pauseButtonsPanel.SetActive(false);
         if (settingsMessagePanel != null) settingsMessagePanel.SetActive(true);
+        ClearSelectedUIButton();
     }
 
     public void HideSettingsMessage()
     {
         if (settingsMessagePanel != null) settingsMessagePanel.SetActive(false);
         if (pauseButtonsPanel != null) pauseButtonsPanel.SetActive(true);
+        ClearSelectedUIButton();
     }
 
     public void ConfirmQuitToMenu()

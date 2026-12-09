@@ -30,7 +30,7 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1516976396735964402}
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -156,7 +156,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c816b6afb014fb6458cd3cd0225bfb10, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WorldPickup
-  itemPrefab: {fileID: 3622835504513384016, guid: 5c9a1f4ea81f3734ebe501cf6d0b4b30, type: 3}
+  itemPrefab: {fileID: 4926782196325586590, guid: c8001f3baa392a24dbc714fe1d92e766, type: 3}
   quantity: 1
   pickupOnTouch: 0
   pickupId: NoScene:WorldItems/ForestKeys/TestItem (1)

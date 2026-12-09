@@ -91,6 +91,7 @@ MonoBehaviour:
   itemName: Forest Key
   keyId: forest_key
   itemDescription: A metal key with a tree emblem on it. I wonder what it opens...
+  pickupMessage: Obtained the Forest Key
   previewSprite: {fileID: 1945931348, guid: a94d30a7bf7ad32468998069bcbab96d, type: 3}
   isStackable: 0
   maxStackSize: 1

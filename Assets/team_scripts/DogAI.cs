@@ -47,6 +47,7 @@ public class DogAI : MonoBehaviour
     private Vector2 pounceDirection;
     private bool wasMoving;
     private bool hasCaughtPlayer;
+    private bool isEngagedWithPlayer;
 
     void Start()
     {
@@ -108,6 +109,7 @@ public class DogAI : MonoBehaviour
         // Dogs still patrol when player is in safe zone
         if (SafeZone.IsPlayerSafe)
         {
+            isEngagedWithPlayer = false;
             currentState = DogState.Patrol;
             stateTimer = 0f;
         }
@@ -119,8 +121,20 @@ public class DogAI : MonoBehaviour
         }
 
         float distance = Vector2.Distance(transform.position, player.position);
-        float currentRadius = playerWalking.IsSneaking ? sneakingDetectionRadius : detectionRadius;
-        bool playerDetected = distance <= currentRadius;
+
+        // Once engaged, keep full detectionRadius until Mary actually leaves it
+        bool useSneakRadius = playerWalking.IsSneaking && !isEngagedWithPlayer;
+        float currentRadius = useSneakRadius ? sneakingDetectionRadius : detectionRadius;
+        bool playerDetected = !SafeZone.IsPlayerSafe && distance <= currentRadius;
+
+        if (playerDetected)
+        {
+            isEngagedWithPlayer = true;
+        }
+        else if (distance > detectionRadius)
+        {
+            isEngagedWithPlayer = false;
+        }
 
         switch (currentState)
         {
@@ -347,7 +361,8 @@ public class DogAI : MonoBehaviour
         if (visualRenderer == null || visualRenderer.sprite == null)
             return;
 
-        float radius = playerWalking.IsSneaking ? sneakingDetectionRadius : detectionRadius;
+        bool useSneakRadius = playerWalking.IsSneaking && !isEngagedWithPlayer;
+        float radius = useSneakRadius ? sneakingDetectionRadius : detectionRadius;
         Vector2 spriteSize = visualRenderer.sprite.bounds.size;
         float diameter = radius * 2f;
 

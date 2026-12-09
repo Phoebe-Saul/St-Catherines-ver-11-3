@@ -51,6 +51,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CodexEntryData
   entryId: 
   entryTitle: Scout's Notice
+  popupMessage: Added "Scout's Notice" to the codex.
   slotVisualPrefab: {fileID: 0}
   sourceTextFile: {fileID: 0}
   inspectorBodyText: "It looks this diary was written in recently...\n\n\"Yesterday,

@@ -88,10 +88,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6e01e3f8c99944d428af5a6ec62cef2e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
-  itemName: Metal Emblem
+  itemName: E-Shaped Metal Piece
   keyId: forest_key_piece_3
   itemDescription: A small object made out of metal. It looks like it can screw into
     something...
+  pickupMessage: Obtained an E-Shaped Metal Piece
   previewSprite: {fileID: -6775823192133839026, guid: ca179e086133e1949883736a621c8f86, type: 3}
   isStackable: 0
   maxStackSize: 1

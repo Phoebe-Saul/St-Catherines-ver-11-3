@@ -92,6 +92,7 @@ MonoBehaviour:
   keyId: forest_key_piece_2
   itemDescription: A small object made out of metal. It looks like it can screw into
     something...
+  pickupMessage: Obtained Small Metal Rod
   previewSprite: {fileID: 7020413889731582438, guid: e651fb41a53f7164782fe06f13d36533, type: 3}
   isStackable: 0
   maxStackSize: 1

@@ -51,6 +51,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CodexEntryData
   entryId: 
   entryTitle: Yellowed Paper
+  popupMessage: Added "Yellowed Paper" to the codex.
   slotVisualPrefab: {fileID: 0}
   sourceTextFile: {fileID: 0}
   inspectorBodyText: "- A yellowed piece of paper with hastily-written words...\r\n\r\n\"I'm

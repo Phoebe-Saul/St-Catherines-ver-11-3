@@ -92,6 +92,7 @@ MonoBehaviour:
   keyId: forest_key_combined_piece
   itemDescription: Two small objects that look like they can screw into each other.
     I think there's space for one more piece.
+  pickupMessage: Obtained a Metal Piece
   previewSprite: {fileID: -68897948380458438, guid: c474cea090ebad544ad30f33e53953ac, type: 3}
   isStackable: 0
   maxStackSize: 1

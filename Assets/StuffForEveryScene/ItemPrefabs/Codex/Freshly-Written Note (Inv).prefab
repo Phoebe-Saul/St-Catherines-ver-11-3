@@ -51,6 +51,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CodexEntryData
   entryId: 
   entryTitle: Freshly-Written Note
+  popupMessage: Added "Freshly-Written Note" to the codex.
   slotVisualPrefab: {fileID: 0}
   sourceTextFile: {fileID: 0}
   inspectorBodyText: "- A clean piece of paper that has recently been written on...\r\n\r\n\"The

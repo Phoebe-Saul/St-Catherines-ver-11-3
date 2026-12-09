@@ -116,6 +116,11 @@ public class CodexWorldPickup : MonoBehaviour
 
         CodexManager.Instance.UnlockEntry(entryPrefabOrData, openViewer: true);
 
+        if (PickupPopupUI.Instance != null)
+        {
+            PickupPopupUI.Instance.ShowMessage(entryPrefabOrData.GetPopupMessage());
+        }
+
         if (!string.IsNullOrWhiteSpace(pickupId))
         {
             CodexManager.Instance.MarkPickupCollected(pickupId);

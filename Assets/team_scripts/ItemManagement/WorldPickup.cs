@@ -117,10 +117,18 @@ public class WorldPickup : MonoBehaviour
             return;
         }
 
-        if (InventoryUIManager.Instance != null && itemPrefab.TryGetComponent(out ItemData data))
+        if (itemPrefab.TryGetComponent(out ItemData data))
         {
-            InventoryUIManager.Instance.DisplayHoverInfo(data);
-            InventoryUIManager.Instance.SelectAndAnimateItem(data);
+            if (PickupPopupUI.Instance != null)
+            {
+                PickupPopupUI.Instance.ShowPickup(data, quantity);
+            }
+
+            if (InventoryUIManager.Instance != null)
+            {
+                InventoryUIManager.Instance.DisplayHoverInfo(data);
+                InventoryUIManager.Instance.SelectAndAnimateItem(data);
+            }
         }
 
         if (!isDroppedPickup && InventoryController.Instance != null && !string.IsNullOrWhiteSpace(pickupId))

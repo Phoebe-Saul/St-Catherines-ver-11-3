@@ -46,6 +46,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f5fbe7ced0d1454499132c23192b4265, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
+  loadOnStart: 0
+  defaultLoadSlot: 0
+  saveSubfolder: Saves
+  slotFilePrefix: saveSlot_
+  legacySingleFileName: saveData.json
+  maxSaveSlots: 4
+  sceneDisplayNames:
+  - sceneName: B2
+    displayName: Abandoned Hut, Town
+  - sceneName: 
+    displayName: 
+  allItemPrefabs: []
 --- !u!114 &232808872843058073
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -63,6 +75,8 @@ MonoBehaviour:
   slotPrefab: {fileID: 5716564248464526087, guid: 4b2c41997fc3c0143b2af1ffd597986d, type: 3}
   slotCount: 12
   itemPrefabs: []
+  startingUnlockedSlots: 4
+  maxUnlockedSlots: 12
   combinedPiece1And2Prefab: {fileID: 3622835504513384016, guid: 42d4f581377a7534f80e61248b8c7f09, type: 3}
   combinedPiece1And3Prefab: {fileID: 3622835504513384016, guid: a8e952dfb00332c4abdd541dd43f2b2c, type: 3}
   combinedPiece2And3Prefab: {fileID: 3622835504513384016, guid: 6e6d5aab2e0ec954a85fb322daaf9bb7, type: 3}

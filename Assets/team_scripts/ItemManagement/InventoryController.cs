@@ -699,4 +699,105 @@ public class InventoryController : MonoBehaviour
     {
         collectedPickupIds.Clear();
     }
+
+    public void WriteToSaveData(SaveData data)
+    {
+        if (data == null) return;
+
+        EnsureDataListsSized();
+        data.unlockedSlotCount = unlockedSlotCount;
+        data.slotPrefabNames.Clear();
+        data.slotQuantities.Clear();
+        data.collectedPickupIds.Clear();
+
+        for (int i = 0; i < slotCount; i++)
+        {
+            GameObject prefab = i < slotItemPrefabs.Count ? slotItemPrefabs[i] : null;
+            int qty = i < slotQuantities.Count ? slotQuantities[i] : 0;
+
+            data.slotPrefabNames.Add(prefab != null ? prefab.name : string.Empty);
+            data.slotQuantities.Add(prefab != null && qty > 0 ? qty : 0);
+        }
+
+        foreach (string id in collectedPickupIds)
+        {
+            if (!string.IsNullOrWhiteSpace(id))
+            {
+                data.collectedPickupIds.Add(id);
+            }
+        }
+    }
+
+    public void LoadFromSaveData(SaveData data, GameObject[] knownItemPrefabs)
+    {
+        if (data == null) return;
+
+        EnsureDataListsSized();
+
+        int cap = Mathf.Min(slotCount, maxUnlockedSlots);
+        unlockedSlotCount = Mathf.Clamp(data.unlockedSlotCount > 0 ? data.unlockedSlotCount : startingUnlockedSlots, 1, cap);
+
+        Dictionary<string, GameObject> lookup = new Dictionary<string, GameObject>();
+
+        if (itemPrefabs != null)
+        {
+            foreach (GameObject p in itemPrefabs)
+            {
+                if (p != null && !lookup.ContainsKey(p.name))
+                    lookup.Add(p.name, p);
+            }
+        }
+
+        if (knownItemPrefabs != null)
+        {
+            foreach (GameObject p in knownItemPrefabs)
+            {
+                if (p != null && !lookup.ContainsKey(p.name))
+                    lookup.Add(p.name, p);
+            }
+        }
+
+        if (combinedPiece1And2Prefab != null && !lookup.ContainsKey(combinedPiece1And2Prefab.name))
+            lookup.Add(combinedPiece1And2Prefab.name, combinedPiece1And2Prefab);
+        if (combinedPiece1And3Prefab != null && !lookup.ContainsKey(combinedPiece1And3Prefab.name))
+            lookup.Add(combinedPiece1And3Prefab.name, combinedPiece1And3Prefab);
+        if (combinedPiece2And3Prefab != null && !lookup.ContainsKey(combinedPiece2And3Prefab.name))
+            lookup.Add(combinedPiece2And3Prefab.name, combinedPiece2And3Prefab);
+        if (completedForestKeyPrefab != null && !lookup.ContainsKey(completedForestKeyPrefab.name))
+            lookup.Add(completedForestKeyPrefab.name, completedForestKeyPrefab);
+
+        for (int i = 0; i < slotCount; i++)
+        {
+            slotItemPrefabs[i] = null;
+            slotQuantities[i] = 0;
+
+            if (data.slotPrefabNames != null && data.slotQuantities != null &&
+                i < data.slotPrefabNames.Count && i < data.slotQuantities.Count)
+            {
+                string prefabName = data.slotPrefabNames[i];
+                int qty = data.slotQuantities[i];
+
+                if (!string.IsNullOrEmpty(prefabName) && qty > 0 && lookup.TryGetValue(prefabName, out GameObject matchedPrefab))
+                {
+                    slotItemPrefabs[i] = matchedPrefab;
+                    slotQuantities[i] = qty;
+                }
+            }
+        }
+
+        collectedPickupIds.Clear();
+        if (data.collectedPickupIds != null)
+        {
+            foreach (string id in data.collectedPickupIds)
+            {
+                if (!string.IsNullOrWhiteSpace(id))
+                {
+                    collectedPickupIds.Add(id);
+                }
+            }
+        }
+
+        hasInitializedData = true;
+        RebuildSlotsForCurrentScene();
+    }
 }

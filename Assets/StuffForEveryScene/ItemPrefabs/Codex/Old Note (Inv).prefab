@@ -51,6 +51,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CodexEntryData
   entryId: 
   entryTitle: Old Note
+  popupMessage: Added "Old Note" to the codex.
   slotVisualPrefab: {fileID: 0}
   sourceTextFile: {fileID: 0}
   inspectorBodyText: "- A dusty note. It's been sitting for some time:\n\n\"The people
@@ -59,15 +60,15 @@ MonoBehaviour:
     in my own house! Sure, it's pretty dusty in here, and there's no windows... But
     it's definitely better than if I stayed home. I couldn't imagine the look on
     mom and dad's faces once they found out. Good thing I got out of there while
-    I could.\n\nOne of the villagers gave me a purse as a housewarming gift, but
-    she was kinda weird about it. Said something along the lines of \"We're not here
-    for a long time, we should enjoy the things we have while we can.\" Whatever
-    that means.\n\nThis purse is way smaller than my bag, though. It's cute, sure,
-    but not really practical. I'll keep it in the chest by the bed. They said I could
-    use it freely anyways.\n\nIt's been a long day. I've got to turn in for the night.
-    I'm supposed to check out the village center in the morning and follow everyone
-    to the church. Apparently that's, like, where everyone likes to hang out. I'll
-    be able to meet everyone there. I can't wait!\n\n-Cat\""
+    I could. I think I'm already starting to show...\n\nOne of the villagers gave
+    me a purse as a housewarming gift, but she was kinda weird about it. Said something
+    along the lines of \"We're not here for a long time, we should enjoy the things
+    we have while we can.\" Whatever that means.\n\nThis purse is way smaller than
+    my bag, though. It's cute, sure, but not really practical. I don't think I'll
+    be carrying this around anytime soon.\n\nIt's been a long day. I've got to turn
+    in for the night. I'm supposed to check out the village center in the morning
+    and follow everyone to the church. Apparently that's, like, where everyone likes
+    to hang out. I'll be able to meet everyone there. I can't wait!\n\n-Cat\""
   preferTextAssetOverInspector: 0
 --- !u!222 &8437219810743503876
 CanvasRenderer:

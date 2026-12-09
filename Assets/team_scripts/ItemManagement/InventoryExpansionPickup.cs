@@ -86,6 +86,18 @@ public class InventoryExpansionPickup : MonoBehaviour
 
         if (InventoryController.Instance.ExpandSlots(slotsToAdd))
         {
+            if (PickupPopupUI.Instance != null)
+            {
+                if (TryGetComponent(out ItemData itemData))
+                {
+                    PickupPopupUI.Instance.ShowPickup(itemData, 1);
+                }
+                else
+                {
+                    PickupPopupUI.Instance.ShowMessage($"Expanded inventory (+{slotsToAdd} slots)");
+                }
+            }
+
             if (!string.IsNullOrWhiteSpace(pickupId))
             {
                 InventoryController.Instance.MarkPickupCollected(pickupId);

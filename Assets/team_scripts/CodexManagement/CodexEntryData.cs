@@ -5,6 +5,8 @@ public class CodexEntryData : MonoBehaviour
     [Header("Codex Identity")]
     public string entryId;
     public string entryTitle;
+    [Tooltip("Optional override. Leave blank to default to 'Added codex entry: [Title]'.")]
+    public string popupMessage;
 
     [Header("Optional Slot Visual Prefab")]
     [Tooltip("Optional UI prefab spawned inside the codex slot. Leave empty if Slot Template Prefab already provides the layout.")]
@@ -33,6 +35,16 @@ public class CodexEntryData : MonoBehaviour
         }
 
         return gameObject.name;
+    }
+
+    public string GetPopupMessage()
+    {
+        if (!string.IsNullOrWhiteSpace(popupMessage))
+        {
+            return popupMessage;
+        }
+
+        return $"Added codex entry: {GetDisplayTitle()}";
     }
 
     public string GetBodyText()
