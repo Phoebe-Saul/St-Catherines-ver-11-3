@@ -1,5 +1,4 @@
 using System.Collections;
-using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -11,7 +10,6 @@ public class CraftsmanGiftBox : MonoBehaviour
 
     [Header("Reward")]
     [SerializeField] private string rewardItemName = "Cottage Key";
-    [SerializeField] private GameObject rewardWorldObject;
 
     [Header("Interaction")]
     [SerializeField] private string playerTag = "Player";
@@ -23,15 +21,10 @@ public class CraftsmanGiftBox : MonoBehaviour
     [SerializeField] private SpriteRenderer spriteRenderer;
     [SerializeField] private SlidingPuzzleUI puzzleUI;
 
-    [Header("Popup UI")]
-    [SerializeField] private GameObject popupRoot;
-    [SerializeField] private TMP_Text popupText;
-    [SerializeField] private float popupDuration = 2.2f;
+    [Header("Pop-Up Timing")]
     [SerializeField] private float secondPopupDelay = 1.35f;
 
     private bool playerInRange;
-    private Coroutine popupSequenceRoutine;
-    private Coroutine hidePopupRoutine;
 
     public string BoxId => boxId;
     public bool IsOpened => isOpened;
@@ -41,16 +34,6 @@ public class CraftsmanGiftBox : MonoBehaviour
         if (spriteRenderer == null)
         {
             spriteRenderer = GetComponentInChildren<SpriteRenderer>();
-        }
-
-        if (rewardWorldObject != null)
-        {
-            rewardWorldObject.SetActive(isOpened);
-        }
-
-        if (popupRoot != null)
-        {
-            popupRoot.SetActive(false);
         }
 
         UpdateBoxVisual();
@@ -110,23 +93,10 @@ public class CraftsmanGiftBox : MonoBehaviour
         isOpened = true;
         UpdateBoxVisual();
 
-        if (rewardWorldObject != null)
-        {
-            rewardWorldObject.SetActive(true);
-        }
-        else
-        {
-            Debug.LogWarning("[CraftsmanGiftBox] Reward World Object is not assigned.");
-        }
-
         // TODO: Add the item to your player's inventory here
         // Example: InventoryManager.Instance.AddItemByName(rewardItemName, 1);
 
-        if (popupSequenceRoutine != null)
-        {
-            StopCoroutine(popupSequenceRoutine);
-        }
-        popupSequenceRoutine = StartCoroutine(PlayUnlockPopupsRoutine());
+        StartCoroutine(PlayUnlockPopupsRoutine());
     }
 
     private IEnumerator PlayUnlockPopupsRoutine()
@@ -139,42 +109,12 @@ public class CraftsmanGiftBox : MonoBehaviour
         }
 
         ShowPopup($"You got {rewardItemName}");
-        popupSequenceRoutine = null;
     }
 
     private void ShowPopup(string message)
     {
+        // TODO: Call your existing pop-up / notification UI method here
         Debug.Log($"[Popup] {message}");
-
-        if (popupText != null)
-        {
-            popupText.text = message;
-        }
-
-        if (popupRoot != null)
-        {
-            popupRoot.SetActive(true);
-        }
-
-        if (hidePopupRoutine != null)
-        {
-            StopCoroutine(hidePopupRoutine);
-        }
-
-        if (popupDuration > 0f)
-        {
-            hidePopupRoutine = StartCoroutine(HidePopupAfterDelay());
-        }
-    }
-
-    private IEnumerator HidePopupAfterDelay()
-    {
-        yield return new WaitForSeconds(popupDuration);
-        if (popupRoot != null)
-        {
-            popupRoot.SetActive(false);
-        }
-        hidePopupRoutine = null;
     }
 
     private void UpdateBoxVisual()
