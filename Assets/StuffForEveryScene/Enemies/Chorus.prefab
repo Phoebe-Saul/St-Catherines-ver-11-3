@@ -10,10 +10,10 @@ GameObject:
   m_Component:
   - component: {fileID: 6862170981052549864}
   - component: {fileID: 7162369406784521393}
-  - component: {fileID: 1484983653984409202}
   - component: {fileID: 3774233864754605637}
   - component: {fileID: 5685323769794064240}
   - component: {fileID: 132805422825719597}
+  - component: {fileID: 3744115935017197554}
   m_Layer: 0
   m_Name: Chorus
   m_TagString: Untagged
@@ -29,9 +29,9 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4758063739381600840}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: -1.0270547, y: -4.1052437, z: 0}
-  m_LocalScale: {x: 0.0575, y: 0.0575, z: 0.0575}
+  m_LocalScale: {x: 0.09650349, y: 0.09650349, z: 0.09650349}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 2630282642301510450}
@@ -95,52 +95,6 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
---- !u!61 &1484983653984409202
-BoxCollider2D:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4758063739381600840}
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Density: 1
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_ForceSendLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_ForceReceiveLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_ContactCaptureLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_CallbackLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_IsTrigger: 0
-  m_UsedByEffector: 0
-  m_CompositeOperation: 0
-  m_CompositeOrder: 0
-  m_Offset: {x: 0.3209424, y: -2.2466757}
-  m_SpriteTilingProperty:
-    border: {x: 0, y: 0, z: 0, w: 0}
-    pivot: {x: 0.5, y: 0.5}
-    oldSize: {x: 16.875, y: 33.125}
-    newSize: {x: 1, y: 1}
-    adaptiveTilingThreshold: 0.5
-    drawMode: 0
-    adaptiveTiling: 0
-  m_AutoTiling: 0
-  m_Size: {x: 15.763881, y: 18.33149}
-  m_EdgeRadius: 0
 --- !u!50 &3774233864754605637
 Rigidbody2D:
   serializedVersion: 5
@@ -203,15 +157,27 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ChorusEnemy
   enemyName: Chorus
-  sightRange: 9
-  fieldOfViewAngle: 140
+  sightRange: 5.5
+  fieldOfViewAngle: 90
   summonRange: 5
-  chaseSpeed: 2.4
+  chaseSpeed: 3
   loseSightGraceTime: 2
   sightObstacleMask:
     serializedVersion: 2
-    m_Bits: 0
+    m_Bits: 55
   playerTag: Player
+  lowCoverTag: ShortObjects
+  ignorePlayerInSafeZone: 1
+  logSightDebug: 1
+  sneakSightRange: 4.5
+  sneakFieldOfViewAngle: 90
+  applySneakWhileChasing: 0
+  lineOfSightVisual: {fileID: 2630282642301510450}
+  matchLengthToSightRange: 1
+  baseVisualLength: 1
+  matchWidthToFieldOfView: 1
+  baseVisualWidth: 1
+  hideVisualWhenDisabled: 1
   enemyPrefabs:
   - {fileID: 1223042113498407696, guid: 8b54e8afe3cb4634aafdb8b250c46994, type: 3}
   - {fileID: 2051761046407050132, guid: 658e99f061ced60409aece3e70e47101, type: 3}
@@ -221,17 +187,54 @@ MonoBehaviour:
   - {fileID: 8968952468592865218, guid: 5b2e360abee668b44a8fc8d361706ee0, type: 3}
   maxActiveEnemies: 3
   maxActiveHazards: 3
-  summonCooldown: 3.2
+  summonCooldown: 5
   summonLifetime: 10
   summonBothWhenPossible: 0
   tileSize: 1
-  tilesInFrontOfPlayer: 2.5
+  tilesInFrontOfPlayer: 3
   lateralJitter: 0.35
   spawnObstacleMask:
     serializedVersion: 2
     m_Bits: 0
   clearCheckRadius: 0.35
-  despawnAllOnDisable: 1
+  despawnAllOnDisable: 0
+--- !u!70 &3744115935017197554
+CapsuleCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4758063739381600840}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0.00084897754, y: -8.1247015}
+  m_Size: {x: 16.874998, y: 16.874998}
+  m_Direction: 0
 --- !u!1 &8052768317714636793
 GameObject:
   m_ObjectHideFlags: 0
@@ -259,7 +262,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0.5, y: 0, z: 0}
-  m_LocalScale: {x: 5, y: 5, z: 17.391304}
+  m_LocalScale: {x: 5.5, y: 11, z: 17.391304}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 6862170981052549864}

@@ -9,12 +9,32 @@ public class ChorusEnemy : MonoBehaviour
 
     [Header("Line of Sight & Chasing")]
     [SerializeField] private float sightRange = 9f;
-    [SerializeField] private float fieldOfViewAngle = 140f; // Set to 360 for full radial awareness
+    [SerializeField] [Range(1f, 360f)] private float fieldOfViewAngle = 140f; // Set to 360 for full radial awareness
     [SerializeField] private float summonRange = 5f;
     [SerializeField] private float chaseSpeed = 2.4f;
     [SerializeField] private float loseSightGraceTime = 2f;
     [SerializeField] private LayerMask sightObstacleMask;
     [SerializeField] private string playerTag = "Player";
+    [SerializeField] private string lowCoverTag = "LowCover";
+    [SerializeField] private bool ignorePlayerInSafeZone = true;
+    [SerializeField] private bool logSightDebug = false;
+
+    [Header("Sneak Detection")]
+    [SerializeField] private float sneakSightRange = 4.5f;
+    [SerializeField] [Range(1f, 360f)] private float sneakFieldOfViewAngle = 90f;
+    [Tooltip("If false, sneaking only reduces sight before Chorus locks into an active chase (matching TownspersonAI).")]
+    [SerializeField] private bool applySneakWhileChasing = false;
+
+    [Header("Line of Sight Visual")]
+    [Tooltip("Child cone sprite whose pivot is at the tip and whose local +X (right) points forward.")]
+    [SerializeField] private Transform lineOfSightVisual;
+    [SerializeField] private bool matchLengthToSightRange = true;
+    [Tooltip("Unscaled world length (along local +X) of the cone sprite when localScale.x = 1.")]
+    [SerializeField] private float baseVisualLength = 1f;
+    [SerializeField] private bool matchWidthToFieldOfView = true;
+    [Tooltip("Unscaled world width (along local +Y) of the cone sprite when localScale.y = 1.")]
+    [SerializeField] private float baseVisualWidth = 1f;
+    [SerializeField] private bool hideVisualWhenDisabled = true;
 
     [Header("Summon Pools")]
     [SerializeField] private GameObject[] enemyPrefabs;
@@ -41,27 +61,66 @@ public class ChorusEnemy : MonoBehaviour
     private readonly List<GameObject> activeHazards = new List<GameObject>();
 
     private Transform playerTransform;
+    private Walking playerWalking;
     private Rigidbody2D rb;
     private Vector2 facingDirection = Vector2.down;
     private Vector2 playerFacingDir = Vector2.down;
 
     private bool hasSeenPlayer;
-    private float timeSinceLastSeen;
+    private bool isEngaged;
+    private float timeSinceLastSeen = Mathf.Infinity;
     private float summonTimer;
+    private float nextDebugLogTime;
 
     private void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
     }
 
+    private void OnValidate()
+    {
+        sightRange = Mathf.Max(0.1f, sightRange);
+        sneakSightRange = Mathf.Max(0.1f, sneakSightRange);
+        fieldOfViewAngle = Mathf.Clamp(fieldOfViewAngle, 1f, 360f);
+        sneakFieldOfViewAngle = Mathf.Clamp(sneakFieldOfViewAngle, 1f, 360f);
+        baseVisualLength = Mathf.Max(0.01f, baseVisualLength);
+        baseVisualWidth = Mathf.Max(0.01f, baseVisualWidth);
+
+        if (lineOfSightVisual != null && lineOfSightVisual.right.sqrMagnitude > 0.0001f)
+        {
+            facingDirection = ((Vector2)lineOfSightVisual.right).normalized;
+        }
+
+        UpdateLineOfSightVisual();
+    }
+
     private void OnEnable()
     {
+        hasSeenPlayer = false;
+        isEngaged = false;
+        timeSinceLastSeen = Mathf.Infinity;
         summonTimer = summonCooldown * 0.5f;
         FindPlayerIfNeeded();
+
+        if (lineOfSightVisual != null)
+        {
+            lineOfSightVisual.gameObject.SetActive(true);
+            if (lineOfSightVisual.right.sqrMagnitude > 0.0001f)
+            {
+                facingDirection = ((Vector2)lineOfSightVisual.right).normalized;
+            }
+        }
+
+        UpdateLineOfSightVisual();
     }
 
     private void OnDisable()
     {
+        if (hideVisualWhenDisabled && lineOfSightVisual != null)
+        {
+            lineOfSightVisual.gameObject.SetActive(false);
+        }
+
         if (despawnAllOnDisable)
         {
             DespawnAllActive();
@@ -71,12 +130,19 @@ public class ChorusEnemy : MonoBehaviour
     private void Update()
     {
         FindPlayerIfNeeded();
-        if (playerTransform == null) return;
+        UpdateLineOfSightVisual();
+
+        if (playerTransform == null)
+        {
+            LogDebugOnce($"[{enemyName}] No object found with tag '{playerTag}'.");
+            return;
+        }
 
         UpdatePlayerFacingDirection();
         UpdateSightState();
+        UpdateLineOfSightVisual();
 
-        bool isEngaged = hasSeenPlayer || timeSinceLastSeen <= loseSightGraceTime;
+        isEngaged = hasSeenPlayer || timeSinceLastSeen <= loseSightGraceTime;
         if (!isEngaged)
         {
             StopMovement();
@@ -95,6 +161,8 @@ public class ChorusEnemy : MonoBehaviour
             FaceTarget(playerTransform.position);
         }
 
+        UpdateLineOfSightVisual();
+
         summonTimer -= Time.deltaTime;
         if (summonTimer <= 0f && distToPlayer <= summonRange)
         {
@@ -103,37 +171,123 @@ public class ChorusEnemy : MonoBehaviour
         }
     }
 
+    private bool IsPlayerSneakingActive()
+    {
+        if (playerWalking == null || !playerWalking.IsSneaking)
+        {
+            return false;
+        }
+
+        if (!applySneakWhileChasing && isEngaged)
+        {
+            return false;
+        }
+
+        return true;
+    }
+
+    private float GetActiveSightRange()
+    {
+        return IsPlayerSneakingActive() ? sneakSightRange : sightRange;
+    }
+
+    private float GetActiveFieldOfViewAngle()
+    {
+        return IsPlayerSneakingActive() ? sneakFieldOfViewAngle : fieldOfViewAngle;
+    }
+
+    private void UpdateLineOfSightVisual()
+    {
+        if (lineOfSightVisual == null) return;
+
+        if (facingDirection.sqrMagnitude > 0.0001f)
+        {
+            float angle = Mathf.Atan2(facingDirection.y, facingDirection.x) * Mathf.Rad2Deg;
+            lineOfSightVisual.rotation = Quaternion.Euler(0f, 0f, angle);
+        }
+
+        float activeRange = GetActiveSightRange();
+        float activeFov = GetActiveFieldOfViewAngle();
+
+        Vector3 scale = lineOfSightVisual.localScale;
+
+        if (matchLengthToSightRange && baseVisualLength > 0.0001f)
+        {
+            scale.x = activeRange / baseVisualLength;
+        }
+
+        if (matchWidthToFieldOfView && baseVisualWidth > 0.0001f)
+        {
+            float clampedAngle = Mathf.Clamp(activeFov, 1f, 359f);
+            float halfRad = clampedAngle * 0.5f * Mathf.Deg2Rad;
+            float desiredWorldWidth = 2f * activeRange * Mathf.Tan(halfRad);
+            scale.y = desiredWorldWidth / baseVisualWidth;
+        }
+
+        lineOfSightVisual.localScale = scale;
+    }
+
     private void FindPlayerIfNeeded()
     {
-        if (playerTransform != null) return;
+        if (playerTransform != null && playerWalking != null) return;
 
         GameObject found = GameObject.FindGameObjectWithTag(playerTag);
         if (found != null)
         {
             playerTransform = found.transform;
+            playerWalking = found.GetComponent<Walking>();
+            if (playerWalking == null)
+            {
+                playerWalking = found.GetComponentInParent<Walking>();
+            }
+            if (playerWalking == null)
+            {
+                playerWalking = found.GetComponentInChildren<Walking>();
+            }
         }
     }
 
     private void UpdateSightState()
     {
+        if (ignorePlayerInSafeZone && SafeZone.IsPlayerSafe)
+        {
+            hasSeenPlayer = false;
+            timeSinceLastSeen = Mathf.Infinity;
+            LogDebugOnce($"[{enemyName}] Ignored because SafeZone.IsPlayerSafe is true.");
+            return;
+        }
+
+        float activeRange = GetActiveSightRange();
+        float activeFov = GetActiveFieldOfViewAngle();
+
         Vector2 toPlayer = (Vector2)(playerTransform.position - transform.position);
         float distance = toPlayer.magnitude;
         bool seesNow = false;
 
-        if (distance <= sightRange && distance > 0.0001f)
+        if (distance <= activeRange && distance > 0.0001f)
         {
             Vector2 dirToPlayer = toPlayer / distance;
-            bool withinCone = fieldOfViewAngle >= 359.9f ||
-                              Vector2.Angle(facingDirection, dirToPlayer) <= fieldOfViewAngle * 0.5f;
+            float angleToPlayer = Vector2.Angle(facingDirection, dirToPlayer);
+            bool withinCone = activeFov >= 359.9f || angleToPlayer <= activeFov * 0.5f;
 
             if (withinCone)
             {
-                bool blockedByWall = sightObstacleMask.value != 0 &&
-                                     Physics2D.Raycast(transform.position, dirToPlayer, distance, sightObstacleMask);
+                RaycastHit2D blockingHit = FindFirstBlockingObstacle(dirToPlayer, distance);
+                bool blockedByWall = blockingHit.collider != null;
+                Debug.DrawLine(transform.position, transform.position + (Vector3)(dirToPlayer * distance), blockedByWall ? Color.red : Color.green);
+
                 if (!blockedByWall)
                 {
                     seesNow = true;
                 }
+                else
+                {
+                    LogDebugOnce($"[{enemyName}] Raycast blocked by '{blockingHit.collider.name}' (layer {LayerMask.LayerToName(blockingHit.collider.gameObject.layer)}).");
+                }
+            }
+            else
+            {
+                LogDebugOnce($"[{enemyName}] In range ({distance:F1}/{activeRange:F1}) but outside FOV: angle={angleToPlayer:F1} > {activeFov * 0.5f:F1}, facing={facingDirection}.");
             }
         }
 
@@ -142,21 +296,67 @@ public class ChorusEnemy : MonoBehaviour
             hasSeenPlayer = true;
             timeSinceLastSeen = 0f;
         }
-        else if (hasSeenPlayer)
+        else
         {
-            timeSinceLastSeen += Time.deltaTime;
-            if (timeSinceLastSeen > loseSightGraceTime)
+            hasSeenPlayer = false;
+            if (timeSinceLastSeen < Mathf.Infinity)
             {
-                hasSeenPlayer = false;
+                timeSinceLastSeen += Time.deltaTime;
             }
         }
+    }
+
+    private RaycastHit2D FindFirstBlockingObstacle(Vector2 dirToPlayer, float distance)
+    {
+        if (sightObstacleMask.value == 0)
+        {
+            return default;
+        }
+
+        RaycastHit2D[] hits = Physics2D.RaycastAll(transform.position, dirToPlayer, distance, sightObstacleMask);
+        for (int i = 0; i < hits.Length; i++)
+        {
+            Collider2D col = hits[i].collider;
+            if (col == null) continue;
+
+            if (col.transform == transform || col.transform.IsChildOf(transform) || transform.IsChildOf(col.transform))
+            {
+                continue;
+            }
+
+            if (playerTransform != null &&
+                (col.transform == playerTransform || col.transform.IsChildOf(playerTransform) || playerTransform.IsChildOf(col.transform)))
+            {
+                continue;
+            }
+
+            if (!string.IsNullOrEmpty(playerTag) && col.CompareTag(playerTag))
+            {
+                continue;
+            }
+
+            if (!string.IsNullOrEmpty(lowCoverTag) && col.CompareTag(lowCoverTag))
+            {
+                continue;
+            }
+
+            return hits[i];
+        }
+
+        return default;
+    }
+
+    private void LogDebugOnce(string message)
+    {
+        if (!logSightDebug || Time.time < nextDebugLogTime) return;
+        nextDebugLogTime = Time.time + 1f;
+        Debug.Log(message);
     }
 
     private void UpdatePlayerFacingDirection()
     {
         if (playerTransform == null) return;
 
-        // 1. Check 2D velocity if player has a Rigidbody2D moving noticeably
         Rigidbody2D playerRb = playerTransform.GetComponentInParent<Rigidbody2D>();
         if (playerRb != null && playerRb.linearVelocity.sqrMagnitude > 0.04f)
         {
@@ -164,7 +364,6 @@ public class ChorusEnemy : MonoBehaviour
             return;
         }
 
-        // 2. Check Animator MoveX / MoveY or Horizontal / Vertical if present
         Animator playerAnim = playerTransform.GetComponentInParent<Animator>();
         if (playerAnim != null)
         {
@@ -185,7 +384,6 @@ public class ChorusEnemy : MonoBehaviour
             }
         }
 
-        // 3. Fallback to transform.up (common for top-down 2D sprites)
         if (playerTransform.up.sqrMagnitude > 0.01f)
         {
             playerFacingDir = ((Vector2)playerTransform.up).normalized;
@@ -304,7 +502,6 @@ public class ChorusEnemy : MonoBehaviour
 
         float forwardDistance = tilesInFrontOfPlayer * tileSize;
 
-        // Try the ideal spot first, then slightly step back if blocked by a wall
         for (int step = 0; step < 5; step++)
         {
             float adjustedDist = Mathf.Max(0.5f * tileSize, forwardDistance - step * 0.5f * tileSize);

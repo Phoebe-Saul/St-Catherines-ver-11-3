@@ -1259050,7 +1259050,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &3129026576285028716 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 2080906488343477948, guid: af7644cb629e24446a6fa3d7c00c7049, type: 3}
