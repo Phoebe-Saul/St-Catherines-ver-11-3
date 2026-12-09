@@ -103,10 +103,10 @@ TextureImporter:
       name: 0028_0
       rect:
         serializedVersion: 2
-        x: 63
-        y: 53
-        width: 26
-        height: 72
+        x: 56
+        y: 56
+        width: 38
+        height: 65
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
