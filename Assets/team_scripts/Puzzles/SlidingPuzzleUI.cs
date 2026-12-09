@@ -1,5 +1,6 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 public class SlidingPuzzleUI : MonoBehaviour
@@ -8,45 +9,58 @@ public class SlidingPuzzleUI : MonoBehaviour
     [SerializeField] private GameObject panelRoot;
 
     [Header("3x3 Grid (Row-Major: 0..8, 9 Buttons)")]
-    [Tooltip("Assign 9 buttons in row-major order (top-left to bottom-right).")]
+    [Tooltip("Assign 9 buttons in row-major order (0..8: top-left to bottom-right).")]
     [SerializeField] private Button[] tileButtons = new Button[9];
     [SerializeField] private TMP_Text[] tileLabels = new TMP_Text[9];
     [SerializeField] private Image[] tileImages = new Image[9];
 
-    [Header("Optional Tile Sprites (8 Tiles)")]
-    [Tooltip("Optional sprites for values 1..8. If left empty, numbered labels are used.")]
+    [Header("Tile Sprites in Solved Order (Pieces 1..8)")]
+    [Tooltip("Assign 8 sprites for pieces 1..8 in SOLVED order. Index 8 (9th slot) is empty (0).")]
     [SerializeField] private Sprite[] tileSprites = new Sprite[8];
     [SerializeField] private Sprite emptySlotSprite;
 
+    [Header("Selection Tint")]
+    [SerializeField] private Color normalTileColor = Color.white;
+    [SerializeField] private Color selectedTileColor = new Color(0.72f, 0.72f, 0.72f, 1f);
+
+    [Header("Preset Board (Solvable)")]
+    [Tooltip("9 values using each of 0..8 once. 0 = empty space. Must be solvable (even inversion count).")]
+    [SerializeField] private int[] presetBoard = new int[9] { 1, 2, 3, 4, 5, 6, 0, 7, 8 };
+
     [Header("Controls & Feedback")]
-    [SerializeField] private Button shuffleButton;
+    [SerializeField] private Button resetButton;
     [SerializeField] private Button closeButton;
     [SerializeField] private TMP_Text statusText;
-    [SerializeField] private int shuffleMoves = 35;
 
-    // 1..8 are tiles, 0 is the empty space. Solved state: [1, 2, 3, 4, 5, 6, 7, 8, 0]
+    // Solved state is strictly [1, 2, 3, 4, 5, 6, 7, 8, 0]
     private readonly int[] board = new int[9];
     private int emptyIndex = 8;
+    private int selectedIndex = -1;
+    private bool hasStartedSession;
+    private bool isAlreadySolved;
     private CraftsmanGiftBox activeBox;
 
     private void Awake()
     {
-        for (int i = 0; i < tileButtons.Length; i++)
+        for (int i = 0; i < 9; i++)
         {
-            int index = i;
-            if (tileButtons[i] != null)
+            if (tileButtons != null && i < tileButtons.Length && tileButtons[i] != null)
             {
+                int index = i;
+                tileButtons[i].onClick.RemoveAllListeners();
                 tileButtons[i].onClick.AddListener(() => OnTileClicked(index));
             }
         }
 
-        if (shuffleButton != null)
+        if (resetButton != null)
         {
-            shuffleButton.onClick.AddListener(ShuffleBoard);
+            resetButton.onClick.RemoveAllListeners();
+            resetButton.onClick.AddListener(ResetToPreset);
         }
 
         if (closeButton != null)
         {
+            closeButton.onClick.RemoveAllListeners();
             closeButton.onClick.AddListener(Close);
         }
 
@@ -56,125 +70,159 @@ public class SlidingPuzzleUI : MonoBehaviour
         }
     }
 
+    private void Start()
+    {
+        if (!hasStartedSession)
+        {
+            LoadPresetBoard();
+            selectedIndex = -1;
+            hasStartedSession = true;
+            RefreshUI();
+        }
+    }
+
     public void OpenForBox(CraftsmanGiftBox box)
     {
         activeBox = box;
-        ShuffleBoard();
+        selectedIndex = -1;
+
+        if (!hasStartedSession || isAlreadySolved)
+        {
+            LoadPresetBoard();
+            hasStartedSession = true;
+            isAlreadySolved = false;
+            SetStatus("Select a piece, then click an adjacent empty space to slide it.");
+        }
+        else
+        {
+            SetStatus("Progress saved. Select a piece, then click an adjacent empty space.");
+        }
+
+        RefreshUI();
 
         if (panelRoot != null)
         {
             panelRoot.SetActive(true);
         }
+
+        if (EventSystem.current != null)
+        {
+            EventSystem.current.SetSelectedGameObject(null);
+        }
     }
 
     public void Close()
     {
+        selectedIndex = -1;
         activeBox = null;
-
         if (panelRoot != null)
         {
             panelRoot.SetActive(false);
         }
     }
 
-    public void ShuffleBoard()
+    public void ResetToPreset()
     {
-        ResetToSolved();
-
-        int previousEmpty = -1;
-        for (int move = 0; move < Mathf.Max(10, shuffleMoves); move++)
-        {
-            int[] neighbors = GetAdjacentIndices(emptyIndex);
-            int validCount = 0;
-
-            // Prefer not immediately undoing the last move
-            for (int i = 0; i < neighbors.Length; i++)
-            {
-                if (neighbors[i] != previousEmpty)
-                {
-                    validCount++;
-                }
-            }
-
-            int pick = Random.Range(0, validCount > 0 ? validCount : neighbors.Length);
-            int chosenIndex = -1;
-
-            if (validCount > 0)
-            {
-                int seen = 0;
-                for (int i = 0; i < neighbors.Length; i++)
-                {
-                    if (neighbors[i] == previousEmpty) continue;
-                    if (seen == pick)
-                    {
-                        chosenIndex = neighbors[i];
-                        break;
-                    }
-                    seen++;
-                }
-            }
-            else
-            {
-                chosenIndex = neighbors[pick];
-            }
-
-            previousEmpty = emptyIndex;
-            SwapWithEmpty(chosenIndex);
-        }
-
-        // In case a short shuffle happened to land on solved, nudge once more
-        if (IsSolved())
-        {
-            int[] neighbors = GetAdjacentIndices(emptyIndex);
-            if (neighbors.Length > 0)
-            {
-                SwapWithEmpty(neighbors[0]);
-            }
-        }
-
+        LoadPresetBoard();
+        selectedIndex = -1;
+        hasStartedSession = true;
+        isAlreadySolved = false;
+        SetStatus("Puzzle reset. Select a piece, then click an adjacent empty space.");
         RefreshUI();
 
-        if (statusText != null)
+        if (EventSystem.current != null)
         {
-            statusText.text = "Slide the pieces into order (1–8) to unlatch the box.";
+            EventSystem.current.SetSelectedGameObject(null);
         }
     }
 
-    private void ResetToSolved()
+    private void LoadPresetBoard()
     {
-        for (int i = 0; i < 8; i++)
+        int[] fallbackBoard = { 1, 2, 3, 4, 5, 6, 0, 7, 8 };
+        int[] source = IsValidBoard(presetBoard) ? presetBoard : fallbackBoard;
+
+        emptyIndex = -1;
+        for (int i = 0; i < 9; i++)
         {
-            board[i] = i + 1;
+            board[i] = source[i];
+            if (board[i] == 0)
+            {
+                emptyIndex = i;
+            }
         }
-        board[8] = 0;
-        emptyIndex = 8;
+
+        if (emptyIndex < 0)
+        {
+            for (int i = 0; i < 9; i++) board[i] = fallbackBoard[i];
+            emptyIndex = 6;
+        }
+    }
+
+    private static bool IsValidBoard(int[] arr)
+    {
+        if (arr == null || arr.Length != 9) return false;
+        bool[] seen = new bool[9];
+        for (int i = 0; i < 9; i++)
+        {
+            int val = arr[i];
+            if (val < 0 || val > 8 || seen[val]) return false;
+            seen[val] = true;
+        }
+        return true;
     }
 
     private void OnTileClicked(int clickedIndex)
     {
-        if (clickedIndex == emptyIndex) return;
-        if (!AreAdjacent(clickedIndex, emptyIndex)) return;
+        if (clickedIndex < 0 || clickedIndex >= 9) return;
 
-        SwapWithEmpty(clickedIndex);
-        RefreshUI();
-
-        if (IsSolved())
+        // Clicking the empty slot moves a selected adjacent tile into it
+        if (clickedIndex == emptyIndex)
         {
-            CraftsmanGiftBox boxToUnlock = activeBox;
-            Close();
-
-            if (boxToUnlock != null)
+            if (selectedIndex >= 0 && selectedIndex < 9 && board[selectedIndex] != 0 && AreAdjacent(selectedIndex, emptyIndex))
             {
-                boxToUnlock.CompleteUnlock();
+                int movingTileIndex = selectedIndex;
+                board[emptyIndex] = board[movingTileIndex];
+                board[movingTileIndex] = 0;
+                emptyIndex = movingTileIndex;
+                selectedIndex = -1;
+
+                RefreshUI();
+                CheckSolved();
             }
+            else
+            {
+                selectedIndex = -1;
+                RefreshUI();
+            }
+            return;
         }
+
+        // Clicking a non-empty tile selects/deselects it
+        if (selectedIndex == clickedIndex)
+        {
+            selectedIndex = -1;
+        }
+        else
+        {
+            selectedIndex = clickedIndex;
+        }
+
+        RefreshUI();
     }
 
-    private void SwapWithEmpty(int tileIndex)
+    private void CheckSolved()
     {
-        board[emptyIndex] = board[tileIndex];
-        board[tileIndex] = 0;
-        emptyIndex = tileIndex;
+        if (!IsSolved()) return;
+
+        isAlreadySolved = true;
+        selectedIndex = -1;
+        CraftsmanGiftBox boxToUnlock = activeBox;
+        Close();
+
+        if (boxToUnlock != null)
+        {
+            boxToUnlock.CompleteUnlock();
+        }
     }
 
     private static bool AreAdjacent(int a, int b)
@@ -183,70 +231,74 @@ public class SlidingPuzzleUI : MonoBehaviour
         int colA = a % 3;
         int rowB = b / 3;
         int colB = b % 3;
-
-        int rowDiff = Mathf.Abs(rowA - rowB);
-        int colDiff = Mathf.Abs(colA - colB);
-
-        return (rowDiff == 1 && colDiff == 0) || (rowDiff == 0 && colDiff == 1);
-    }
-
-    private static int[] GetAdjacentIndices(int index)
-    {
-        int row = index / 3;
-        int col = index % 3;
-
-        System.Collections.Generic.List<int> list = new System.Collections.Generic.List<int>(4);
-        if (row > 0) list.Add((row - 1) * 3 + col); // Up
-        if (row < 2) list.Add((row + 1) * 3 + col); // Down
-        if (col > 0) list.Add(row * 3 + (col - 1)); // Left
-        if (col < 2) list.Add(row * 3 + (col + 1)); // Right
-
-        return list.ToArray();
+        return (Mathf.Abs(rowA - rowB) + Mathf.Abs(colA - colB)) == 1;
     }
 
     private bool IsSolved()
     {
         for (int i = 0; i < 8; i++)
         {
-            if (board[i] != i + 1)
-            {
-                return false;
-            }
+            if (board[i] != i + 1) return false;
         }
         return board[8] == 0;
     }
 
     private void RefreshUI()
     {
-        for (int i = 0; i < tileButtons.Length; i++)
+        for (int i = 0; i < 9; i++)
         {
             int val = board[i];
             bool isEmpty = (val == 0);
+            bool isSelected = (!isEmpty && i == selectedIndex);
 
-            if (tileButtons[i] != null)
+            if (tileButtons != null && i < tileButtons.Length && tileButtons[i] != null)
             {
-                tileButtons[i].interactable = !isEmpty;
+                tileButtons[i].interactable = true;
+            }
+
+            Sprite spriteToShow = null;
+            if (isEmpty)
+            {
+                spriteToShow = emptySlotSprite;
+            }
+            else if (tileSprites != null && val - 1 >= 0 && val - 1 < tileSprites.Length)
+            {
+                spriteToShow = tileSprites[val - 1];
+            }
+
+            bool hasSprite = spriteToShow != null;
+
+            if (tileImages != null && i < tileImages.Length && tileImages[i] != null)
+            {
+                tileImages[i].sprite = spriteToShow;
+                // Keep Image enabled so the Button still catches raycasts even when empty or sprite-less
+                tileImages[i].enabled = true;
+
+                if (isEmpty)
+                {
+                    Color transparentColor = normalTileColor;
+                    transparentColor.a = 0f;
+                    tileImages[i].color = transparentColor;
+                }
+                else
+                {
+                    tileImages[i].color = isSelected ? selectedTileColor : normalTileColor;
+                }
             }
 
             if (tileLabels != null && i < tileLabels.Length && tileLabels[i] != null)
             {
-                tileLabels[i].text = isEmpty ? "" : val.ToString();
+                tileLabels[i].gameObject.SetActive(!isEmpty && !hasSprite);
+                tileLabels[i].text = (!isEmpty && !hasSprite) ? val.ToString() : string.Empty;
             }
+        }
+    }
 
-            if (tileImages != null && i < tileImages.Length && tileImages[i] != null)
-            {
-                if (isEmpty)
-                {
-                    if (emptySlotSprite != null)
-                    {
-                        tileImages[i].sprite = emptySlotSprite;
-                    }
-                }
-                else if (tileSprites != null && val - 1 < tileSprites.Length && tileSprites[val - 1] != null)
-                {
-                    tileImages[i].sprite = tileSprites[val - 1];
-                }
-            }
+    private void SetStatus(string msg)
+    {
+        if (statusText != null)
+        {
+            statusText.text = msg;
         }
     }
 }
