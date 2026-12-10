@@ -3,9 +3,14 @@ using UnityEngine.UI;
 
 public class TabController : MonoBehaviour
 {
-    public Image[] tabImages;
+    public Button[] tabButtons;
     public GameObject[] pages;
     public GameObject tabMenuRoot;
+
+    [Header("Optional Button State Colors")]
+    public bool applyStateColors = false;
+    public Color inactiveGraphicColor = new Color(0.6f, 0.6f, 0.6f, 1f);
+    public Color activeGraphicColor = Color.white;
 
     [Tooltip("Index in 'pages' that corresponds to CodexPage (-1 if none)")]
     public int codexTabIndex = -1;
@@ -43,17 +48,25 @@ public class TabController : MonoBehaviour
 
     public void ActivateTab(int tabNo)
     {
-        if (pages == null || tabImages == null) return;
-        if (tabNo < 0 || tabNo >= pages.Length || tabNo >= tabImages.Length) return;
+        if (pages == null || tabButtons == null) return;
+        if (tabNo < 0 || tabNo >= pages.Length || tabNo >= tabButtons.Length) return;
 
         for (int i = 0; i < pages.Length; i++)
         {
             if (pages[i] != null) pages[i].SetActive(false);
-            if (tabImages[i] != null) tabImages[i].color = Color.grey;
+
+            if (applyStateColors && tabButtons[i] != null && tabButtons[i].targetGraphic != null)
+            {
+                tabButtons[i].targetGraphic.color = inactiveGraphicColor;
+            }
         }
 
         if (pages[tabNo] != null) pages[tabNo].SetActive(true);
-        if (tabImages[tabNo] != null) tabImages[tabNo].color = Color.white;
+
+        if (applyStateColors && tabButtons[tabNo] != null && tabButtons[tabNo].targetGraphic != null)
+        {
+            tabButtons[tabNo].targetGraphic.color = activeGraphicColor;
+        }
 
         if (CodexUIManager.Instance != null && codexTabIndex >= 0)
         {

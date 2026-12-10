@@ -7,8 +7,12 @@ public class ItemData : MonoBehaviour
     public string keyId;
     [TextArea(3, 10)]
     public string itemDescription;
-    [Tooltip("Optional override. Leave blank to default to 'Picked up [Item Name]'.")]
+    [Tooltip("optional override. leave blank to default to 'Picked up [Item Name]'.")]
     public string pickupMessage;
+
+    [Header("Inventory Expansion")]
+    public bool isInventoryExpansion = false;
+    public int slotsToAddOnUse = 2;
 
     [Header("Preview Visual")]
     public Sprite previewSprite;

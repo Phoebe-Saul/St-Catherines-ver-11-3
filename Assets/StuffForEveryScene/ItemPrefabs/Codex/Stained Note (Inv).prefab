@@ -50,30 +50,30 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CodexEntryData
   entryId: 
-  entryTitle: Stained Note
+  entryTitle: Stained Diary
   popupMessage: Added "Stained Note" to the codex.
   slotVisualPrefab: {fileID: 0}
   sourceTextFile: {fileID: 0}
-  inspectorBodyText: '- A water-stained note:
+  inspectorBodyText: '- A water-stained diary written in pen. There''s only one legible
+    entry:
 
 
     "John is a strange one.
 
 
-    He
-    came up to me and handed me a small metal stick, said it was important. I said
-    it looks like junk. He just smiled and told me to put it somewhere that no one
-    can find it.
+    He came up to me and handed me a small
+    metal stick, said it was important. I said it looks like junk. He just smiled
+    and told me to put it somewhere that no one can find it.
 
 
-    I don''t know what''s up with that man. He''s always doing
-    all sorts of weird stuff in that workshop of his. Why does he have to be so cryptic
-    all the time?
+    I don''t know
+    what''s up with that man. He''s always doing all sorts of weird stuff in that
+    workshop of his. Why does he have to be so cryptic all the time?
 
 
-    I think I''ll just toss this in the basement. The village
-    has been so quiet lately that there''s really no use to keep going down there
-    anyways. "
+    I think
+    I''ll just toss this in the basement. The village has been so quiet lately that
+    there''s really no use to keep going down there anyways. "
 
 
 '

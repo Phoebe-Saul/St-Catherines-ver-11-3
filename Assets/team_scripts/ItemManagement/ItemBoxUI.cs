@@ -15,8 +15,8 @@ public class ItemBoxUI : MonoBehaviour
 
     [Header("Left Side - Scrollable Chest List")]
     [SerializeField] private Transform chestGridContent;
-    [SerializeField] private GameObject chestSlotPrefab; // Single slot/row prefab for chest list
-    [SerializeField] private GameObject slotPrefab;      // Fallback prefab
+    [SerializeField] private GameObject chestSlotPrefab;
+    [SerializeField] private GameObject slotPrefab;
 
     [Header("Right Side - 4x3 Inventory Grid")]
     [SerializeField] private Transform inventoryGridContent;
@@ -135,8 +135,9 @@ public class ItemBoxUI : MonoBehaviour
 
             EnsureSlotClickable(slotObj, () => SelectChestSlot(slotIndex));
 
-            GameObject prefabToSpawn = stored.worldPrefab != null ? stored.worldPrefab : stored.item.gameObject;
-            SpawnItemInsideSlot(slotObj, prefabToSpawn, stored.quantity, stored.item.isStackable);
+            // spawn uiPrefab instead of worldPrefab so we don't get white squares or world object weirdness
+            GameObject prefabToSpawn = stored.uiPrefab != null ? stored.uiPrefab : stored.item.gameObject;
+            SpawnItemInsideSlot(slotObj, prefabToSpawn, stored.item, stored.quantity, stored.item.isStackable);
         }
 
         Canvas.ForceUpdateCanvases();
@@ -159,7 +160,7 @@ public class ItemBoxUI : MonoBehaviour
 
         for (int c = inventoryGridContent.childCount - 1; c >= 0; c--)
         {
-            Transform child = inventoryGridContent.GetChild(c);
+            Transform child = inventoryGridContent.childCount > 0 ? inventoryGridContent.GetChild(c) : null;
             if (child != null) Destroy(child.gameObject);
         }
 
@@ -171,7 +172,7 @@ public class ItemBoxUI : MonoBehaviour
             GameObject itemPrefab = InventoryController.Instance.GetSlotItemPrefab(invIndex);
             int quantity = InventoryController.Instance.GetSlotQuantity(invIndex);
 
-            Debug.Log($"[ItemBoxUI] Inv slot {invIndex}: prefab={(itemPrefab != null ? itemPrefab.name : "NULL")}, qty={quantity}");
+            Debug.Log($"[ItemBoxUI] inv slot {invIndex}: prefab={(itemPrefab != null ? itemPrefab.name : "NULL")}, qty={quantity}");
 
             GameObject slotObj = Instantiate(prefabToUse, inventoryGridContent);
             _spawnedInventorySlots.Add(slotObj);
@@ -180,8 +181,9 @@ public class ItemBoxUI : MonoBehaviour
 
             if (itemPrefab != null && quantity > 0)
             {
-                bool isStackable = itemPrefab.TryGetComponent(out ItemData data) && data.isStackable;
-                SpawnItemInsideSlot(slotObj, itemPrefab, quantity, isStackable);
+                ItemData data = itemPrefab.GetComponent<ItemData>();
+                bool isStackable = data != null && data.isStackable;
+                SpawnItemInsideSlot(slotObj, itemPrefab, data, quantity, isStackable);
             }
         }
 
@@ -215,7 +217,7 @@ public class ItemBoxUI : MonoBehaviour
         relay.Initialize(onClickAction);
     }
 
-    private void SpawnItemInsideSlot(GameObject slotObj, GameObject itemPrefab, int quantity, bool isStackable)
+    private void SpawnItemInsideSlot(GameObject slotObj, GameObject itemPrefab, ItemData data, int quantity, bool isStackable)
     {
         if (slotObj == null || itemPrefab == null) return;
 
@@ -237,10 +239,17 @@ public class ItemBoxUI : MonoBehaviour
             itemBtn.enabled = false;
         }
 
+        // fall back to previewSprite if an image has no sprite set
+        Sprite spriteToUse = data != null ? data.previewSprite : null;
         foreach (Graphic g in spawnedItem.GetComponentsInChildren<Graphic>(true))
         {
             g.raycastTarget = false;
             g.enabled = true;
+
+            if (g is Image img && spriteToUse != null && img.sprite == null)
+            {
+                img.sprite = spriteToUse;
+            }
         }
 
         CanvasGroup cg = spawnedItem.GetComponentInChildren<CanvasGroup>(true);
@@ -380,7 +389,7 @@ public class ItemBoxUI : MonoBehaviour
 
         if (!itemPrefab.TryGetComponent(out ItemData itemData)) return;
 
-        if (ItemBoxStorage.Instance.DepositItem(itemData, quantity))
+        if (ItemBoxStorage.Instance.DepositItem(itemData, quantity, itemPrefab))
         {
             InventoryController.Instance.RemoveFromSlot(invIndex, quantity);
             ClearSelectionAndDescription();
@@ -388,7 +397,7 @@ public class ItemBoxUI : MonoBehaviour
         }
         else
         {
-            Debug.Log("Storage box is full!");
+            Debug.Log("storage box is full!");
         }
     }
 
@@ -400,7 +409,7 @@ public class ItemBoxUI : MonoBehaviour
         StoredSlot target = ItemBoxStorage.Instance.storedItems[chestIndex];
         if (target == null) return;
 
-        GameObject prefabToAdd = target.worldPrefab != null ? target.worldPrefab : target.item?.gameObject;
+        GameObject prefabToAdd = target.uiPrefab != null ? target.uiPrefab : target.item?.gameObject;
         if (prefabToAdd == null) return;
 
         if (InventoryController.Instance.AddItem(prefabToAdd, target.quantity))
@@ -411,7 +420,7 @@ public class ItemBoxUI : MonoBehaviour
         }
         else
         {
-            Debug.Log("Inventory is full—cannot withdraw item.");
+            Debug.Log("inventory is full — cannot withdraw item.");
         }
     }
 

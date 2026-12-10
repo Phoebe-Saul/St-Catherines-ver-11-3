@@ -10,10 +10,10 @@ public class InventoryController : MonoBehaviour
 
     [Header("Grid & Slot Setup")]
     public GameObject inventoryPanel;
-    public string inventoryPanelName = "ItemSlots"; // Fallback lookup in new scenes
+    public string inventoryPanelName = "ItemSlots"; // fallback lookup in new scenes
     public GameObject slotPrefab;
     public int slotCount = 12;
-    public GameObject[] itemPrefabs; // Optional starting items
+    public GameObject[] itemPrefabs; // optional starting items
 
     [Header("Slot Expansion")]
     [SerializeField] private int startingUnlockedSlots = 4;
@@ -49,21 +49,21 @@ public class InventoryController : MonoBehaviour
         {
             Instance = this;
 
-            // DontDestroyOnLoad only works on root GameObjects
+            // dontdestroyonload only works on root objects
             if (transform.parent != null)
             {
-                Debug.LogWarning($"[InventoryController] '{gameObject.name}' was child of '{transform.parent.name}'. Detaching to root before DontDestroyOnLoad.");
+                Debug.LogWarning($"[InventoryController] '{gameObject.name}' was child of '{transform.parent.name}'. detaching to root before dontdestroyonload.");
                 transform.SetParent(null, true);
             }
 
             DontDestroyOnLoad(gameObject);
             EnsureDataListsSized();
             unlockedSlotCount = Mathf.Clamp(startingUnlockedSlots, 1, Mathf.Min(slotCount, maxUnlockedSlots));
-            Debug.Log($"[InventoryController] Initialized persistent instance #{GetInstanceID()} in scene '{gameObject.scene.name}' with {unlockedSlotCount}/{slotCount} unlocked slots.");
+            Debug.Log($"[InventoryController] initialized persistent instance #{GetInstanceID()} in scene '{gameObject.scene.name}' with {unlockedSlotCount}/{slotCount} unlocked slots.");
         }
         else if (Instance != this)
         {
-            Debug.Log($"[InventoryController] Destroying duplicate instance #{GetInstanceID()} in scene '{gameObject.scene.name}'. Keeping #{Instance.GetInstanceID()}.");
+            Debug.Log($"[InventoryController] destroying duplicate instance #{GetInstanceID()} in scene '{gameObject.scene.name}'. keeping #{Instance.GetInstanceID()}.");
             Destroy(gameObject);
             return;
         }
@@ -92,18 +92,18 @@ public class InventoryController : MonoBehaviour
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
         int nonNullCount = GetNonNullItemCount();
-        Debug.Log($"[InventoryController] OnSceneLoaded '{scene.name}' (mode={mode}) on instance #{GetInstanceID()}. Stored items before rebuild: {nonNullCount}");
+        Debug.Log($"[InventoryController] onsceneloaded '{scene.name}' (mode={mode}) on instance #{GetInstanceID()}. stored items before rebuild: {nonNullCount}");
         StartCoroutine(RestoreSceneUIFrameDelayed(scene));
     }
 
     private IEnumerator RestoreSceneUIFrameDelayed(Scene scene)
     {
-        // Wait one frame so newly loaded scene objects finish Awake/Start
+        // wait one frame so scene awake/start finishes first
         yield return null;
 
         ResolveSceneReferences();
         RebuildSlotsForCurrentScene();
-        Debug.Log($"[InventoryController] After rebuild in '{scene.name}': stored items={GetNonNullItemCount()}, spawnedSlots={spawnedSlots.Count}, panel={(inventoryPanel != null ? inventoryPanel.name : "NULL")}");
+        Debug.Log($"[InventoryController] after rebuild in '{scene.name}': stored items={GetNonNullItemCount()}, spawnedSlots={spawnedSlots.Count}, panel={(inventoryPanel != null ? inventoryPanel.name : "NULL")}");
     }
 
     private int GetNonNullItemCount()
@@ -210,7 +210,7 @@ public class InventoryController : MonoBehaviour
 
         if (inventoryPanel == null || slotPrefab == null)
         {
-            Debug.LogWarning($"[InventoryController] Missing inventoryPanel ({inventoryPanel}) or slotPrefab ({slotPrefab}) in current scene.");
+            Debug.LogWarning($"[InventoryController] missing inventoryPanel ({inventoryPanel}) or slotPrefab ({slotPrefab}) in current scene.");
             return;
         }
 
@@ -240,37 +240,37 @@ public class InventoryController : MonoBehaviour
         selectedSlotIndex = -1;
     }
 
-    // Called by WorldPickup when pressing E
+    // called by worldpickup when pressing e or withdrawing from storage
     public bool AddItem(GameObject itemPrefabToAdd, int amount = 1)
     {
         EnsureDataListsSized();
 
         if (itemPrefabToAdd == null)
         {
-            Debug.LogWarning("[InventoryController] AddItem was called with a NULL prefab! Check WorldPickup's item reference.");
+            Debug.LogWarning("[InventoryController] additem was called with a null prefab.");
             return false;
         }
 
         if (itemPrefabToAdd.scene.IsValid())
         {
-            Debug.LogWarning($"[InventoryController] Rejected scene object '{itemPrefabToAdd.name}'. Pass a Project prefab asset instead.");
+            Debug.LogWarning($"[InventoryController] rejected scene object '{itemPrefabToAdd.name}'. pass a project prefab asset instead.");
             return false;
         }
 
         if (amount <= 0) return false;
 
-        ItemData incomingData = itemPrefabToAdd.GetComponent<ItemData>();
+        ItemData incomingData = itemPrefabToAdd.GetComponentInChildren<ItemData>();
         int remaining = amount;
         int activeSlots = Mathf.Min(unlockedSlotCount, slotCount);
 
-        // 1. Stack into matching slots if stackable
+        // stack into matching slots first if stackable
         if (incomingData != null && incomingData.isStackable)
         {
             for (int i = 0; i < activeSlots; i++)
             {
                 if (slotItemPrefabs[i] == null || slotQuantities[i] <= 0) continue;
 
-                ItemData existingData = slotItemPrefabs[i].GetComponent<ItemData>();
+                ItemData existingData = slotItemPrefabs[i].GetComponentInChildren<ItemData>();
                 if (existingData != null && existingData.itemName == incomingData.itemName && slotQuantities[i] < incomingData.maxStackSize)
                 {
                     int space = incomingData.maxStackSize - slotQuantities[i];
@@ -283,14 +283,14 @@ public class InventoryController : MonoBehaviour
                         UpdateSlotQuantityText(i);
                     }
 
-                    Debug.Log($"[InventoryController] Stacked '{itemPrefabToAdd.name}' into slot {i}. New qty={slotQuantities[i]} on instance #{GetInstanceID()}.");
+                    Debug.Log($"[InventoryController] stacked '{itemPrefabToAdd.name}' into slot {i}. new qty={slotQuantities[i]} on instance #{GetInstanceID()}.");
 
                     if (remaining <= 0) return true;
                 }
             }
         }
 
-        // 2. Place remaining items into open slots
+        // fill open slots for whatever is left
         for (int i = 0; i < activeSlots; i++)
         {
             if (slotItemPrefabs[i] == null || slotQuantities[i] <= 0)
@@ -306,7 +306,7 @@ public class InventoryController : MonoBehaviour
                     SpawnVisualItemInSlot(i, itemPrefabToAdd, toPlace);
                 }
 
-                Debug.Log($"[InventoryController] Added '{itemPrefabToAdd.name}' (qty={toPlace}, isSceneObj={itemPrefabToAdd.scene.IsValid()}) to slot {i} on instance #{GetInstanceID()}.");
+                Debug.Log($"[InventoryController] added '{itemPrefabToAdd.name}' (qty={toPlace}, isSceneObj={itemPrefabToAdd.scene.IsValid()}) to slot {i} on instance #{GetInstanceID()}.");
 
                 remaining -= toPlace;
 
@@ -316,7 +316,7 @@ public class InventoryController : MonoBehaviour
 
         if (remaining == amount)
         {
-            Debug.Log("Inventory is full!");
+            Debug.Log("inventory is full!");
             InventoryMessagePopup.Instance?.Show("Inventory is full.");
             return false;
         }
@@ -331,7 +331,7 @@ public class InventoryController : MonoBehaviour
         bool isSceneObj = itemPrefab.scene.IsValid();
         if (isSceneObj)
         {
-            Debug.LogWarning($"[InventoryController] '{itemPrefab.name}' is a SCENE object, not a Project prefab! Swap it to a prefab asset.");
+            Debug.LogWarning($"[InventoryController] '{itemPrefab.name}' is a scene object, not a project prefab asset.");
         }
 
         GameObject item = Instantiate(itemPrefab, spawnedSlots[index].transform);
@@ -422,8 +422,8 @@ public class InventoryController : MonoBehaviour
         if (slotA < 0 || slotA >= slotCount || slotB < 0 || slotB >= slotCount) return;
         if (slotItemPrefabs[slotA] == null || slotItemPrefabs[slotB] == null) return;
 
-        ItemData dataA = slotItemPrefabs[slotA].GetComponent<ItemData>();
-        ItemData dataB = slotItemPrefabs[slotB].GetComponent<ItemData>();
+        ItemData dataA = slotItemPrefabs[slotA].GetComponentInChildren<ItemData>();
+        ItemData dataB = slotItemPrefabs[slotB].GetComponentInChildren<ItemData>();
 
         if (dataA == null || dataB == null || string.IsNullOrEmpty(dataA.keyId) || string.IsNullOrEmpty(dataB.keyId))
         {
@@ -439,13 +439,13 @@ public class InventoryController : MonoBehaviour
         bool aIsCombinedPiece = idA == "forest_key_combined_piece";
         bool bIsCombinedPiece = idB == "forest_key_combined_piece";
 
-        // Case 1: Two distinct individual key pieces -> pick the matching pair prefab
+        // two distinct pieces make a pair
         if (aIsPiece && bIsPiece && idA != idB)
         {
             GameObject matchingPairPrefab = GetCombinedPrefabForPair(idA, idB);
             if (matchingPairPrefab == null)
             {
-                Debug.LogWarning($"[InventoryController] Missing combined piece prefab for pair '{idA}' + '{idB}'!");
+                Debug.LogWarning($"[InventoryController] missing combined piece prefab for pair '{idA}' + '{idB}'!");
                 InventoryMessagePopup.Instance?.Show("Nothing happened.");
                 return;
             }
@@ -455,7 +455,7 @@ public class InventoryController : MonoBehaviour
             return;
         }
 
-        // Case 2: Any combined 2-piece item + remaining individual key piece -> complete Forest Key
+        // combined pair + last piece makes the completed key
         if ((aIsCombinedPiece && bIsPiece) || (bIsCombinedPiece && aIsPiece))
         {
             if (completedForestKeyPrefab == null)
@@ -517,7 +517,7 @@ public class InventoryController : MonoBehaviour
         for (int i = 0; i < slotCount; i++)
         {
             if (slotItemPrefabs[i] == null || slotQuantities[i] <= 0) continue;
-            ItemData data = slotItemPrefabs[i].GetComponent<ItemData>();
+            ItemData data = slotItemPrefabs[i].GetComponentInChildren<ItemData>();
             if (data != null && data.keyId == targetKeyId)
             {
                 total += slotQuantities[i];
@@ -536,7 +536,7 @@ public class InventoryController : MonoBehaviour
         for (int i = 0; i < slotCount && remaining > 0; i++)
         {
             if (slotItemPrefabs[i] == null || slotQuantities[i] <= 0) continue;
-            ItemData data = slotItemPrefabs[i].GetComponent<ItemData>();
+            ItemData data = slotItemPrefabs[i].GetComponentInChildren<ItemData>();
             if (data == null || data.keyId != targetKeyId) continue;
 
             int take = Mathf.Min(slotQuantities[i], remaining);
@@ -547,13 +547,15 @@ public class InventoryController : MonoBehaviour
         return remaining == 0;
     }
 
-    // Hook to your "Use" UI button
+    // hooked to the "use" ui button; keeps keys unless consumeKeyOnUnlock is true
     public void UseSelectedItem()
     {
         if (selectedSlotIndex < 0 || selectedSlotIndex >= slotCount) return;
         if (slotItemPrefabs[selectedSlotIndex] == null) return;
 
-        ItemData data = slotItemPrefabs[selectedSlotIndex].GetComponent<ItemData>();
+        int slotToConsume = selectedSlotIndex;
+        ItemData data = slotItemPrefabs[slotToConsume].GetComponentInChildren<ItemData>();
+
         if (data != null && !string.IsNullOrEmpty(data.keyId))
         {
             if (data.keyId.StartsWith("forest_key_piece_") || data.keyId == "forest_key_combined_piece")
@@ -571,20 +573,60 @@ public class InventoryController : MonoBehaviour
                 }
 
                 WestGateLock.ActiveGateInRange.UnlockWithKey();
-                ConsumeOneFromSelectedSlot();
                 return;
             }
+
+            EnterDoors door = EnterDoors.ActiveDoorInRange;
+            if (door == null || !door.IsEffectivelyLocked)
+            {
+                InventoryMessagePopup.Instance?.Show("You can't use the item here.");
+                return;
+            }
+
+            bool unlocked = door.TryUnlockWithKey(data.keyId);
+            if (!unlocked)
+            {
+                InventoryMessagePopup.Instance?.Show("Nothing happened.");
+                return;
+            }
+
+            if (door.ConsumeKeyOnUnlock)
+            {
+                RemoveFromSlot(slotToConsume, 1);
+            }
+
+            return;
         }
 
         if (data != null)
         {
-            Debug.Log($"Used {data.itemName}");
+            Debug.Log($"[InventoryController] UseSelectedItem '{data.itemName}': isInventoryExpansion={data.isInventoryExpansion}, slotsToAddOnUse={data.slotsToAddOnUse}, unlocked={unlockedSlotCount}/{Mathf.Min(slotCount, maxUnlockedSlots)}");
         }
 
-        ConsumeOneFromSelectedSlot();
+        if (data != null && data.isInventoryExpansion)
+        {
+            int slotsToGain = Mathf.Max(1, data.slotsToAddOnUse);
+            bool expanded = ExpandSlots(slotsToGain);
+
+            if (!expanded)
+            {
+                InventoryMessagePopup.Instance?.Show("Nothing happened.");
+                return;
+            }
+
+            RemoveFromSlot(slotToConsume, 1);
+            return;
+        }
+
+        if (data != null)
+        {
+            Debug.Log($"used {data.itemName}");
+        }
+
+        RemoveFromSlot(slotToConsume, 1);
     }
 
-    // Hook to your "Drop" UI button
+    // hooked to the "drop" ui button
     public void DropSelectedItem()
     {
         if (selectedSlotIndex < 0 || selectedSlotIndex >= slotCount) return;
@@ -597,13 +639,13 @@ public class InventoryController : MonoBehaviour
         }
 
         GameObject uiPrefabToDrop = slotItemPrefabs[selectedSlotIndex];
-        ItemData data = uiPrefabToDrop.GetComponent<ItemData>();
+        ItemData data = uiPrefabToDrop.GetComponentInChildren<ItemData>();
 
         if (data != null && data.worldPrefab != null && playerTransform != null)
         {
             Vector3 dropPos = playerTransform.position + (Vector3)(playerTransform.up * dropDistance);
             GameObject dropped = Instantiate(data.worldPrefab, dropPos, Quaternion.identity);
-            Debug.Log($"[InventoryController] Dropped '{dropped.name}' at {dropPos} with UI prefab '{uiPrefabToDrop.name}'.");
+            Debug.Log($"[InventoryController] dropped '{dropped.name}' at {dropPos} with ui prefab '{uiPrefabToDrop.name}'.");
 
             if (dropped.TryGetComponent(out WorldPickup pickup))
             {
@@ -612,7 +654,7 @@ public class InventoryController : MonoBehaviour
         }
         else
         {
-            Debug.LogWarning($"[InventoryController] Drop skipped world spawn: data={(data != null)}, worldPrefab={(data?.worldPrefab != null)}, player={(playerTransform != null)}");
+            Debug.LogWarning($"[InventoryController] drop skipped world spawn: data={(data != null)}, worldPrefab={(data?.worldPrefab != null)}, player={(playerTransform != null)}");
         }
 
         ConsumeOneFromSelectedSlot();

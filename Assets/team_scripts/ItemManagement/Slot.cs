@@ -9,7 +9,7 @@ public class Slot : MonoBehaviour, IPointerClickHandler, IPointerEnterHandler
     [HideInInspector] public GameObject currentItem;
 
     [Header("Combine Highlight")]
-    [Tooltip("Assign the slot Image or highlight overlay Graphic. If left empty, falls back to a Graphic on this GameObject.")]
+    [Tooltip("assign the slot image or highlight overlay graphic. falls back to a graphic on this gameobject.")]
     [SerializeField] private Graphic highlightTarget;
     [SerializeField] private GameObject highlightOverlayObject;
     [SerializeField] private Color combineSelectedColor = new Color(1f, 0.85f, 0.2f, 1f);
@@ -45,7 +45,7 @@ public class Slot : MonoBehaviour, IPointerClickHandler, IPointerEnterHandler
         if (highlightTarget == null && highlightOverlayObject == null && !loggedMissingTarget)
         {
             loggedMissingTarget = true;
-            Debug.LogWarning($"[Slot] No highlight Graphic or Highlight Overlay Object assigned on '{gameObject.name}'. Combine will delay without visual highlight.");
+            Debug.LogWarning($"[Slot] no highlight graphic or highlight overlay object assigned on '{gameObject.name}'. combine will delay without visual highlight.");
         }
     }
 
@@ -80,14 +80,14 @@ public class Slot : MonoBehaviour, IPointerClickHandler, IPointerEnterHandler
     {
         if (InventoryController.Instance == null) return;
 
-        // 1. If we're currently picking the second item to combine, handle that first
+        // handle second-slot combine click first
         if (InventoryController.Instance.TryHandleCombineSlotClick(slotIndex))
         {
             ItemActionPopup.Instance?.Hide();
             return;
         }
 
-        // 2. Otherwise select this slot and open the action popup if an item is present
+        // otherwise select slot and show the action popup if there's an item
         InventoryController.Instance.SelectSlot(slotIndex);
 
         GameObject prefab = InventoryController.Instance.GetSlotItemPrefab(slotIndex);
