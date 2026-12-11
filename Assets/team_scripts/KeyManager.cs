@@ -8,6 +8,7 @@ public class KeyManager : MonoBehaviour
     [Header("Keys")]
     [SerializeField] private int totalKeys = 6;
     [SerializeField] private TMPro.TMP_Text keyCounterText;
+    [SerializeField] private GameObject arrow;
 
     private int collectedKeys = 0;
 
@@ -18,6 +19,7 @@ public class KeyManager : MonoBehaviour
     {
         Instance = this;
         UpdateUI();
+        arrow.SetActive(false);
     }
 
     public void CollectKey()
@@ -48,5 +50,8 @@ public class KeyManager : MonoBehaviour
     void UpdateUI()
     {
         keyCounterText.text = "Keys: " + collectedKeys + " / " + totalKeys;
+        if(collectedKeys == totalKeys){
+            arrow.SetActive(true);
+        }
     }
 }
