@@ -1084867,7 +1084867,7 @@ Transform:
   m_GameObject: {fileID: 946414642}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -16.27, y: 1.81, z: 0}
+  m_LocalPosition: {x: -13.58, y: 1.81, z: 0}
   m_LocalScale: {x: 0.11502124, y: 0.12303899, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1238169,7 +1238169,7 @@ Transform:
   m_GameObject: {fileID: 1610553041}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 10.19, y: 12.79, z: 0}
+  m_LocalPosition: {x: 8.21, y: 10.02, z: 0}
   m_LocalScale: {x: 0.08896893, y: 0.12303899, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1310944,12 +1310944,16 @@ PrefabInstance:
       value: NewLevel
       objectReference: {fileID: 0}
     - target: {fileID: 6965184000454392634, guid: cbfdbc4a3e3b99944b5d57bc8e5f3c64, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 2.6095254
+      objectReference: {fileID: 0}
+    - target: {fileID: 6965184000454392634, guid: cbfdbc4a3e3b99944b5d57bc8e5f3c64, type: 3}
       propertyPath: m_LocalPosition.x
       value: 18.65
       objectReference: {fileID: 0}
     - target: {fileID: 6965184000454392634, guid: cbfdbc4a3e3b99944b5d57bc8e5f3c64, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.1
+      value: 0.3194
       objectReference: {fileID: 0}
     - target: {fileID: 6965184000454392634, guid: cbfdbc4a3e3b99944b5d57bc8e5f3c64, type: 3}
       propertyPath: m_LocalPosition.z
@@ -1311003,6 +1311007,10 @@ PrefabInstance:
     - target: {fileID: 2191052334314530987, guid: 0400d00d8c7edcb4ba15a2a778cbf74e, type: 3}
       propertyPath: m_Name
       value: WorldPickup
+      objectReference: {fileID: 0}
+    - target: {fileID: 2191052334314530987, guid: 0400d00d8c7edcb4ba15a2a778cbf74e, type: 3}
+      propertyPath: m_IsActive
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 6359276539639538938, guid: 0400d00d8c7edcb4ba15a2a778cbf74e, type: 3}
       propertyPath: m_LocalPosition.x
@@ -1311805,15 +1311813,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2198415340997686825, guid: 507c6795d0cdb1b45b8e99605135a756, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2198415340997686825, guid: 507c6795d0cdb1b45b8e99605135a756, type: 3}
       propertyPath: m_AnchorMin.y
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2198415340997686825, guid: 507c6795d0cdb1b45b8e99605135a756, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 331.93866
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2269922220443891892, guid: 507c6795d0cdb1b45b8e99605135a756, type: 3}
       propertyPath: m_AnchorMax.y
