@@ -59,6 +59,15 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/TownHouses/BLR.unity
     guid: 6490c446262fd394c85e20efd142c46c
+  - enabled: 1
+    path: Assets/Scenes/TownHouses/SW1.unity
+    guid: d562facf0fbf5e648a4095022a002411
+  - enabled: 1
+    path: Assets/Scenes/Cathedral/CathedralBasement.unity
+    guid: eb7961846e16ca84dbea9556d215db44
+  - enabled: 1
+    path: Assets/Scenes/Cathedral/CathedralShack.unity
+    guid: 366bd517b1e8f5c4fba255d711db7b26
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   m_UseUCBPForAssetBundles: 0

@@ -347,7 +347,7 @@ MonoBehaviour:
           m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
           m_IntArgument: 0
           m_FloatArgument: 0
-          m_StringArgument: CathedralExterior
+          m_StringArgument: CathedralInterior
           m_BoolArgument: 0
         m_CallState: 2
 --- !u!114 &120320194
@@ -706,7 +706,7 @@ MonoBehaviour:
           m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
           m_IntArgument: 0
           m_FloatArgument: 0
-          m_StringArgument: Town 2
+          m_StringArgument: Town 1
           m_BoolArgument: 0
         m_CallState: 2
 --- !u!114 &387497137
@@ -780,8 +780,8 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 755337429}
-  - {fileID: 1500759862}
   - {fileID: 585118613}
+  - {fileID: 1500759862}
   - {fileID: 1658320055}
   - {fileID: 120320192}
   m_Father: {fileID: 428506223}
@@ -3183,7 +3183,7 @@ MonoBehaviour:
           m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
           m_IntArgument: 0
           m_FloatArgument: 0
-          m_StringArgument: ThroneRoom
+          m_StringArgument: Boss2
           m_BoolArgument: 0
         m_CallState: 2
 --- !u!114 &1500759864
@@ -3452,7 +3452,7 @@ MonoBehaviour:
           m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
           m_IntArgument: 0
           m_FloatArgument: 0
-          m_StringArgument: Town V2
+          m_StringArgument: Town 2
           m_BoolArgument: 0
         m_CallState: 2
 --- !u!114 &1658320057
