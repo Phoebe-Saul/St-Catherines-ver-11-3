@@ -1926,7 +1926,7 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 0}
+      - m_Target: {fileID: 31509092}
         m_TargetAssemblyTypeName: PlayerHealth, Assembly-CSharp
         m_MethodName: buttonrespawn
         m_Mode: 1
@@ -27789,7 +27789,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 5
+  m_SortingOrder: 10
   m_Sprite: {fileID: -4209461767521648114, guid: 2c0e6eaa81ca2b04d98d8be76d2cc50e, type: 3}
   m_Color: {r: 0.34509805, g: 0.34509805, b: 0.34509805, a: 1}
   m_FlipX: 0
