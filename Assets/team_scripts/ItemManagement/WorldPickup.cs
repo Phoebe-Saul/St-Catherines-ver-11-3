@@ -119,7 +119,7 @@ public class WorldPickup : MonoBehaviour
 
         if (itemPrefab.TryGetComponent(out ItemData data))
         {
-            if (PickupPopupUI.Instance != null)
+            if (!data.isInventoryExpansion && PickupPopupUI.Instance != null)
             {
                 PickupPopupUI.Instance.ShowPickup(data, quantity);
             }

@@ -4,8 +4,13 @@ using UnityEngine;
 [RequireComponent(typeof(Collider2D))]
 public class InventoryExpansionPickup : MonoBehaviour
 {
-    [SerializeField] private int slotsToAdd = 4;
-    [SerializeField] private bool pickupOnTouch = true;
+    [Header("Item Settings")]
+    [Tooltip("Drag the UI item prefab (with ItemData attached) that goes into an inventory slot")]
+    [SerializeField] private GameObject itemPrefab;
+    [SerializeField] private int quantity = 1;
+    [SerializeField] private bool pickupOnTouch = false;
+
+    [Header("Persistence")]
     [SerializeField] private string pickupId;
 
     private bool playerInRange;
@@ -82,28 +87,38 @@ public class InventoryExpansionPickup : MonoBehaviour
 
     private void TryCollect()
     {
+        if (itemPrefab == null)
+        {
+            Debug.LogWarning($"[InventoryExpansionPickup] '{gameObject.name}' is missing itemPrefab.");
+            return;
+        }
+
         if (InventoryController.Instance == null) return;
 
-        if (InventoryController.Instance.ExpandSlots(slotsToAdd))
+        if (!InventoryController.Instance.AddItem(itemPrefab, quantity))
+        {
+            return;
+        }
+
+        if (itemPrefab.TryGetComponent(out ItemData itemData))
         {
             if (PickupPopupUI.Instance != null)
             {
-                if (TryGetComponent(out ItemData itemData))
-                {
-                    PickupPopupUI.Instance.ShowPickup(itemData, 1);
-                }
-                else
-                {
-                    PickupPopupUI.Instance.ShowMessage($"Expanded inventory (+{slotsToAdd} slots)");
-                }
+                PickupPopupUI.Instance.ShowPickup(itemData, quantity);
             }
 
-            if (!string.IsNullOrWhiteSpace(pickupId))
+            if (InventoryUIManager.Instance != null)
             {
-                InventoryController.Instance.MarkPickupCollected(pickupId);
+                InventoryUIManager.Instance.DisplayHoverInfo(itemData);
+                InventoryUIManager.Instance.SelectAndAnimateItem(itemData);
             }
-
-            gameObject.SetActive(false);
         }
+
+        if (!string.IsNullOrWhiteSpace(pickupId))
+        {
+            InventoryController.Instance.MarkPickupCollected(pickupId);
+        }
+
+        gameObject.SetActive(false);
     }
 }

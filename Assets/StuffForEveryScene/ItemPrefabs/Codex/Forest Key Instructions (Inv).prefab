@@ -1,0 +1,75 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &5049155475701772687
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 593193447561066832}
+  - component: {fileID: 7139261925472527681}
+  - component: {fileID: 8437219810743503876}
+  m_Layer: 0
+  m_Name: Forest Key Instructions (Inv)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &593193447561066832
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5049155475701772687}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: -67.35447, y: 3.9004402}
+  m_SizeDelta: {x: 100, y: 100}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &7139261925472527681
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5049155475701772687}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8731a783d506127468cf01f2ed85922f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CodexEntryData
+  entryId: 
+  entryTitle: Forest Key Instructions
+  popupMessage: Added "Forest Key Instructions" to the codex.
+  slotVisualPrefab: {fileID: 0}
+  sourceTextFile: {fileID: 0}
+  inspectorBodyText: "- A paper from Father Josiah:\n\n\"John,\n\nBy now, you should
+    know that there are plans to restore the area west of the village center. The
+    original lock and key have been rusted shut, so I must ask you with creating
+    new ones.\n\nYou'll have to decide who should hold the key, as well. I trust
+    your discretion on the matter. \n\nAs for the overgrown brush: I'm doing my best
+    to encourage Paul to continue tending to the plants. However, he seems adamant
+    on staying inside after the issue with Samantha and Annette.\n\nYou'll have to
+    source the metal somewhere, as well. You're resourceful, so I don't have a doubt
+    that you'll be able to complete the lock and key in a reasonable amount of time.\n\n-Father
+    Josiah\"\n\n"
+  preferTextAssetOverInspector: 0
+--- !u!222 &8437219810743503876
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5049155475701772687}
+  m_CullTransparentMesh: 1
