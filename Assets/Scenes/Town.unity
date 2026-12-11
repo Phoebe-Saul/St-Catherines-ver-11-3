@@ -136,6 +136,7 @@ GameObject:
   - component: {fileID: 31509085}
   - component: {fileID: 31509092}
   - component: {fileID: 31509093}
+  - component: {fileID: 31509094}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -252,6 +253,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Walking
   moveSpeed: 5
   sneakSpeed: 2
+  footstepSource: {fileID: 31509094}
+  walkingSound: {fileID: 8300000, guid: 653f5714f456b474e97ca1766ff16774, type: 3}
+  sneakingSound: {fileID: 8300000, guid: 653f5714f456b474e97ca1766ff16774, type: 3}
+  walkingInterval: 0.4
+  sneakingInterval: 0.65
+  walkingVolume: 0.6
+  sneakingVolume: 0.2
 --- !u!114 &31509089
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -482,6 +490,103 @@ MonoBehaviour:
   stepDistance: 2
   dodgeDuration: 0.15
   cooldown: 0.5
+--- !u!82 &31509094
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 31509084}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 0}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 0}
+  m_PlayOnAwake: 0
+  m_Volume: 1
+  m_Pitch: 1
+  Loop: 0
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
 --- !u!1 &61699442
 GameObject:
   m_ObjectHideFlags: 0
@@ -3700,6 +3805,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dcca0554052c09142863e21c7e5270cc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SpinPlantHazard
+  minTeleportRadius: 2
+  maxTeleportRadius: 6
+  plantCooldown: 2.5
+  obstacleMask:
+    m_Bits: 0
+  flashDuration: 0.35
+  sporeTint:
+    r: 0.75
+    g: 0.3
+    b: 1
+    a: 1
+  triggerRadius: 0.8
 --- !u!212 &874777802
 SpriteRenderer:
   m_ObjectHideFlags: 0
@@ -28994,6 +29111,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dcca0554052c09142863e21c7e5270cc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SpinPlantHazard
+  minTeleportRadius: 2
+  maxTeleportRadius: 6
+  plantCooldown: 2.5
+  obstacleMask:
+    m_Bits: 0
+  flashDuration: 0.35
+  sporeTint:
+    r: 0.75
+    g: 0.3
+    b: 1
+    a: 1
+  triggerRadius: 0.8
 --- !u!212 &1105698353
 SpriteRenderer:
   m_ObjectHideFlags: 0
@@ -29119,6 +29248,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dcca0554052c09142863e21c7e5270cc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SpinPlantHazard
+  minTeleportRadius: 2
+  maxTeleportRadius: 6
+  plantCooldown: 2.5
+  obstacleMask:
+    m_Bits: 0
+  flashDuration: 0.35
+  sporeTint:
+    r: 0.75
+    g: 0.3
+    b: 1
+    a: 1
+  triggerRadius: 0.8
 --- !u!212 &1135747634
 SpriteRenderer:
   m_ObjectHideFlags: 0
@@ -29946,6 +30087,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f5fbe7ced0d1454499132c23192b4265, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
+  loadOnStart: 0
+  defaultLoadSlot: 0
+  saveSubfolder: Saves
+  slotFilePrefix: saveSlot_
+  legacySingleFileName: saveData.json
+  maxSaveSlots: 4
+  sceneDisplayNames: []
+  allItemPrefabs: []
 --- !u!4 &1206387119
 Transform:
   m_ObjectHideFlags: 0
@@ -33815,6 +33964,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dcca0554052c09142863e21c7e5270cc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SpinPlantHazard
+  minTeleportRadius: 2
+  maxTeleportRadius: 6
+  plantCooldown: 2.5
+  obstacleMask:
+    m_Bits: 0
+  flashDuration: 0.35
+  sporeTint:
+    r: 0.75
+    g: 0.3
+    b: 1
+    a: 1
+  triggerRadius: 0.8
 --- !u!212 &1799175438
 SpriteRenderer:
   m_ObjectHideFlags: 0
@@ -34774,10 +34935,10 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 0}
-        m_TargetAssemblyTypeName: DialogueManager, Assembly-CSharp
-        m_MethodName: EndDialogue
-        m_Mode: 1
+      - m_Target: {fileID: 127822898}
+        m_TargetAssemblyTypeName: UnityEngine.GameObject, UnityEngine
+        m_MethodName: SetActive
+        m_Mode: 6
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
           m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
@@ -37593,17 +37754,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 172f4725733fa804894ff881ad8fe3fe, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TabController
-  tabImages:
-  - {fileID: 5627210999103697138}
-  - {fileID: 1669058509754970864}
-  - {fileID: 1673235791651119986}
-  - {fileID: 8034458552274833711}
+  tabButtons: []
   pages:
   - {fileID: 8374635080715641654}
   - {fileID: 7921206655063944886}
   - {fileID: 6742107944102989567}
   - {fileID: 8266027654694574772}
   tabMenuRoot: {fileID: 0}
+  applyStateColors: 0
+  inactiveGraphicColor: {r: 0.6, g: 0.6, b: 0.6, a: 1}
+  activeGraphicColor: {r: 1, g: 1, b: 1, a: 1}
   codexTabIndex: -1
 --- !u!114 &2569753601851808219
 MonoBehaviour:
@@ -39418,6 +39578,7 @@ MonoBehaviour:
   confirmationPanel: {fileID: 2439753765324051260}
   settingsMessagePanel: {fileID: 2473888400782011160}
   loadMessagePanel: {fileID: 6351831212827402783}
+  loadGamePanel: {fileID: 0}
   tabMenu: {fileID: 3934069938984828639}
   storageBoxPanel: {fileID: 0}
 --- !u!1 &5019109801758405944
@@ -42822,6 +42983,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::InteractableSavePoint
   interactRange: 2
   savePromptUI: {fileID: 2459715946898852735}
+  saveLoadUI: {fileID: 0}
 --- !u!212 &8919727962324845365
 SpriteRenderer:
   m_ObjectHideFlags: 0
