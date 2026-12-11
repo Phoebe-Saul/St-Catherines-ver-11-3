@@ -17419,6 +17419,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: B4 Basement Key (World)
       objectReference: {fileID: 0}
+    - target: {fileID: 1516976396735964402, guid: 3b8d1963226b95b4cb56246574553335, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 2080906488343477948, guid: 3b8d1963226b95b4cb56246574553335, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -17558,14 +17562,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 29c555ff2fee24e89b31b1e557f3ea2d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TownspersonAI
-  rb: {fileID: 0}
+  rb: {fileID: 42891253}
   patrolPoints:
   - {fileID: 1018317119}
   - {fileID: 750571701}
   patrolSpeed: 3
   waypointDistance: 0.15
   flashlightBeam: {fileID: 468028162}
-  player: {fileID: 0}
+  player: {fileID: 31509091}
   normalRange: 6
   sneakRange: 3
   normalAngle: 60
@@ -57875,7 +57879,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 29c555ff2fee24e89b31b1e557f3ea2d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TownspersonAI
-  rb: {fileID: 0}
+  rb: {fileID: 349628615}
   patrolPoints:
   - {fileID: 770184603}
   - {fileID: 1297777922}
@@ -57884,7 +57888,7 @@ MonoBehaviour:
   patrolSpeed: 3
   waypointDistance: 0.15
   flashlightBeam: {fileID: 912530091}
-  player: {fileID: 0}
+  player: {fileID: 31509091}
   normalRange: 6
   sneakRange: 2
   normalAngle: 60
@@ -60528,14 +60532,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 29c555ff2fee24e89b31b1e557f3ea2d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TownspersonAI
-  rb: {fileID: 0}
+  rb: {fileID: 448133372}
   patrolPoints:
   - {fileID: 206406636}
   - {fileID: 1953401614}
   patrolSpeed: 3
   waypointDistance: 0.15
   flashlightBeam: {fileID: 1299200870}
-  player: {fileID: 0}
+  player: {fileID: 31509091}
   normalRange: 6
   sneakRange: 2
   normalAngle: 60
@@ -1017803,7 +1017807,6 @@ Transform:
   - {fileID: 434911875}
   - {fileID: 684398601}
   - {fileID: 961295034}
-  - {fileID: 1719291870}
   - {fileID: 458849}
   - {fileID: 1761811511}
   - {fileID: 41716986}
@@ -1057773,7 +1057776,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &837975122
 Transform:
   m_ObjectHideFlags: 0
@@ -1135650,7 +1135653,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1038055063
 Transform:
   m_ObjectHideFlags: 0
@@ -1154960,7 +1154963,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KeyManager
   totalKeys: 6
-  keyCounterText: {fileID: 0}
+  keyCounterText: {fileID: 1631677725}
   arrow: {fileID: 1107944842}
   keys:
   - {fileID: 1253323798}
@@ -1161353,7 +1161356,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 29c555ff2fee24e89b31b1e557f3ea2d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TownspersonAI
-  rb: {fileID: 0}
+  rb: {fileID: 1221760879}
   patrolPoints:
   - {fileID: 581828937}
   - {fileID: 572051686}
@@ -1161362,7 +1161365,7 @@ MonoBehaviour:
   patrolSpeed: 3
   waypointDistance: 0.15
   flashlightBeam: {fileID: 2106966554}
-  player: {fileID: 0}
+  player: {fileID: 31509091}
   normalRange: 6
   sneakRange: 2
   normalAngle: 60
@@ -1240297,54 +1240300,6 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
---- !u!1 &1719291869
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1719291870}
-  - component: {fileID: 1719291871}
-  m_Layer: 0
-  m_Name: CatchManager
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1719291870
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1719291869}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -12.62672, y: -7.05066, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 673923341}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1719291871
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1719291869}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c152f91c0f085473280f6f3f6534d055, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CatchManager
-  player: {fileID: 0}
-  respawnPoint: {fileID: 684398601}
-  normalCaughtDialogue: {fileID: 11400000, guid: 8c8c6425c49634f21894adff3a15c3d5, type: 2}
-  thirdCaughtDialogue: {fileID: 11400000, guid: 3c9a65344625b4892aeba069e0ff1a0a, type: 2}
 --- !u!1 &1727727055
 GameObject:
   m_ObjectHideFlags: 0
@@ -1257072,14 +1257027,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 29c555ff2fee24e89b31b1e557f3ea2d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TownspersonAI
-  rb: {fileID: 0}
+  rb: {fileID: 1844984134}
   patrolPoints:
   - {fileID: 1983979059}
   - {fileID: 866087285}
   patrolSpeed: 3
   waypointDistance: 0.15
   flashlightBeam: {fileID: 727028089}
-  player: {fileID: 0}
+  player: {fileID: 31509091}
   normalRange: 6
   sneakRange: 2
   normalAngle: 60
@@ -1286402,14 +1286357,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 29c555ff2fee24e89b31b1e557f3ea2d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TownspersonAI
-  rb: {fileID: 0}
+  rb: {fileID: 2065006831}
   patrolPoints:
   - {fileID: 234954075}
   - {fileID: 1912845080}
   patrolSpeed: 3
   waypointDistance: 0.15
   flashlightBeam: {fileID: 173363120}
-  player: {fileID: 0}
+  player: {fileID: 31509091}
   normalRange: 6
   sneakRange: 2
   normalAngle: 60
@@ -1311079,11 +1311034,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4885484803790422408, guid: 0031de644242b5048b4e42511c908c9c, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -99.625
+      value: -97.64
       objectReference: {fileID: 0}
     - target: {fileID: 4885484803790422408, guid: 0031de644242b5048b4e42511c908c9c, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -34.12377
+      value: -35
       objectReference: {fileID: 0}
     - target: {fileID: 4885484803790422408, guid: 0031de644242b5048b4e42511c908c9c, type: 3}
       propertyPath: m_LocalPosition.z
@@ -1311193,11 +1311148,11 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 3949832892589840964, guid: cde5d8439015ee248b19d150a1c3c50a, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -99.625
+      value: -97.64
       objectReference: {fileID: 0}
     - target: {fileID: 3949832892589840964, guid: cde5d8439015ee248b19d150a1c3c50a, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -34.12377
+      value: -35
       objectReference: {fileID: 0}
     - target: {fileID: 3949832892589840964, guid: cde5d8439015ee248b19d150a1c3c50a, type: 3}
       propertyPath: m_LocalPosition.z
@@ -1311630,7 +1311585,7 @@ PrefabInstance:
     - target: {fileID: 2093235262838393201, guid: 270e3741c43634641b7153ae423b49a2, type: 3}
       propertyPath: respawnPoint
       value: 
-      objectReference: {fileID: 0}
+      objectReference: {fileID: 684398601}
     - target: {fileID: 6900084147892311053, guid: 270e3741c43634641b7153ae423b49a2, type: 3}
       propertyPath: m_Name
       value: CatchManager
@@ -1311862,11 +1311817,11 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 2335317337875404840, guid: 8175dabb82ae2a545b5d4d6159431958, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -99.625
+      value: -97.64
       objectReference: {fileID: 0}
     - target: {fileID: 2335317337875404840, guid: 8175dabb82ae2a545b5d4d6159431958, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -34.12377
+      value: -35
       objectReference: {fileID: 0}
     - target: {fileID: 2335317337875404840, guid: 8175dabb82ae2a545b5d4d6159431958, type: 3}
       propertyPath: m_LocalPosition.z
@@ -1311920,6 +1311875,22 @@ PrefabInstance:
     - target: {fileID: 558796349859909599, guid: 507c6795d0cdb1b45b8e99605135a756, type: 3}
       propertyPath: m_Value
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 981159328141104426, guid: 507c6795d0cdb1b45b8e99605135a756, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 981159328141104426, guid: 507c6795d0cdb1b45b8e99605135a756, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 981159328141104426, guid: 507c6795d0cdb1b45b8e99605135a756, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 981159328141104426, guid: 507c6795d0cdb1b45b8e99605135a756, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2198415340997686825, guid: 507c6795d0cdb1b45b8e99605135a756, type: 3}
       propertyPath: m_AnchorMax.y
@@ -1311993,6 +1311964,22 @@ PrefabInstance:
       propertyPath: m_AnchorMin.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6241023950020051300, guid: 507c6795d0cdb1b45b8e99605135a756, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6241023950020051300, guid: 507c6795d0cdb1b45b8e99605135a756, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6241023950020051300, guid: 507c6795d0cdb1b45b8e99605135a756, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6241023950020051300, guid: 507c6795d0cdb1b45b8e99605135a756, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6654600526538207532, guid: 507c6795d0cdb1b45b8e99605135a756, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
@@ -1312006,6 +1311993,22 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6654600526538207532, guid: 507c6795d0cdb1b45b8e99605135a756, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7089828039178513304, guid: 507c6795d0cdb1b45b8e99605135a756, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7089828039178513304, guid: 507c6795d0cdb1b45b8e99605135a756, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7089828039178513304, guid: 507c6795d0cdb1b45b8e99605135a756, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7089828039178513304, guid: 507c6795d0cdb1b45b8e99605135a756, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
