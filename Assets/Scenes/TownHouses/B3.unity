@@ -4371,6 +4371,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7972603178321887237, guid: af7644cb629e24446a6fa3d7c00c7049, type: 3}
+      propertyPath: pickupId
+      value: NoScene:WorldItems/ForestKey3
+      objectReference: {fileID: 0}
     - target: {fileID: 8731707023857182657, guid: af7644cb629e24446a6fa3d7c00c7049, type: 3}
       propertyPath: m_Radius
       value: 1.04

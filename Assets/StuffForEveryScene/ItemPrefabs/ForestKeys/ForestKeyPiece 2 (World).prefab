@@ -159,7 +159,7 @@ MonoBehaviour:
   itemPrefab: {fileID: 8589881694883271821, guid: 50f6b38be3ca568479a7a1303eb4762d, type: 3}
   quantity: 1
   pickupOnTouch: 0
-  pickupId: NoScene:WorldItems/ForestKeys/TestItem (1)
+  pickupId: NoScene:WorldItems/ForestKeys2
 --- !u!114 &4426927525963416881
 MonoBehaviour:
   m_ObjectHideFlags: 0

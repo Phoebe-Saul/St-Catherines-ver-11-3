@@ -10,6 +10,10 @@ public class ItemData : MonoBehaviour
     [Tooltip("optional override. leave blank to default to 'Picked up [Item Name]'.")]
     public string pickupMessage;
 
+    [Header("Map Unlock")]
+    public bool unlocksMap = false;
+    public string mapId;
+
     [Header("Inventory Expansion")]
     public bool isInventoryExpansion = false;
     public int slotsToAddOnUse = 2;

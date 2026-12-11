@@ -15,6 +15,9 @@ public class TabController : MonoBehaviour
     [Tooltip("Index in 'pages' that corresponds to CodexPage (-1 if none)")]
     public int codexTabIndex = -1;
 
+    [Tooltip("Index in 'pages' that corresponds to MapPage (-1 if none)")]
+    public int mapTabIndex = -1;
+
     void Start()
     {
         ActivateTab(0);
@@ -71,6 +74,11 @@ public class TabController : MonoBehaviour
         if (CodexUIManager.Instance != null && codexTabIndex >= 0)
         {
             CodexUIManager.Instance.SetTabVisible(tabNo == codexTabIndex);
+        }
+
+        if (MapUIManager.Instance != null && mapTabIndex >= 0)
+        {
+            MapUIManager.Instance.SetTabVisible(tabNo == mapTabIndex);
         }
     }
 }

@@ -34,6 +34,7 @@ public class InventoryController : MonoBehaviour
     private readonly List<GameObject> slotItemPrefabs = new List<GameObject>();
     private readonly List<int> slotQuantities = new List<int>();
     private readonly HashSet<string> collectedPickupIds = new HashSet<string>();
+    private readonly HashSet<string> unlockedMapIds = new HashSet<string>();
 
     private int unlockedSlotCount;
     private int selectedSlotIndex = -1;
@@ -87,6 +88,7 @@ public class InventoryController : MonoBehaviour
         }
 
         RebuildSlotsForCurrentScene();
+        MapUIManager.Instance?.RefreshMapUI();
     }
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
@@ -103,6 +105,7 @@ public class InventoryController : MonoBehaviour
 
         ResolveSceneReferences();
         RebuildSlotsForCurrentScene();
+        MapUIManager.Instance?.RefreshMapUI();
         Debug.Log($"[InventoryController] after rebuild in '{scene.name}': stored items={GetNonNullItemCount()}, spawnedSlots={spawnedSlots.Count}, panel={(inventoryPanel != null ? inventoryPanel.name : "NULL")}");
     }
 
@@ -742,6 +745,28 @@ public class InventoryController : MonoBehaviour
         collectedPickupIds.Clear();
     }
 
+    public bool IsMapUnlocked(string mapId)
+    {
+        if (string.IsNullOrWhiteSpace(mapId)) return false;
+        return unlockedMapIds.Contains(mapId.Trim());
+    }
+
+    public void MarkMapUnlocked(string mapId)
+    {
+        if (string.IsNullOrWhiteSpace(mapId)) return;
+        unlockedMapIds.Add(mapId.Trim());
+    }
+
+    public IEnumerable<string> GetUnlockedMapIds()
+    {
+        return unlockedMapIds;
+    }
+
+    public void ClearUnlockedMaps()
+    {
+        unlockedMapIds.Clear();
+    }
+
     public void WriteToSaveData(SaveData data)
     {
         if (data == null) return;
@@ -841,5 +866,6 @@ public class InventoryController : MonoBehaviour
 
         hasInitializedData = true;
         RebuildSlotsForCurrentScene();
+        MapUIManager.Instance?.RefreshMapUI();
     }
 }

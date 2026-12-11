@@ -112,22 +112,38 @@ public class WorldPickup : MonoBehaviour
             return;
         }
 
-        if (InventoryController.Instance != null && !InventoryController.Instance.AddItem(itemPrefab, quantity))
-        {
-            return;
-        }
+        bool isMapUnlockPickup = itemPrefab.TryGetComponent(out ItemData data)
+            && data.unlocksMap
+            && !string.IsNullOrWhiteSpace(data.mapId);
 
-        if (itemPrefab.TryGetComponent(out ItemData data))
+        if (isMapUnlockPickup)
         {
-            if (!data.isInventoryExpansion && PickupPopupUI.Instance != null)
+            MapUIManager.Instance?.UnlockMap(data.mapId);
+
+            if (PickupPopupUI.Instance != null)
             {
                 PickupPopupUI.Instance.ShowPickup(data, quantity);
             }
-
-            if (InventoryUIManager.Instance != null)
+        }
+        else
+        {
+            if (InventoryController.Instance != null && !InventoryController.Instance.AddItem(itemPrefab, quantity))
             {
-                InventoryUIManager.Instance.DisplayHoverInfo(data);
-                InventoryUIManager.Instance.SelectAndAnimateItem(data);
+                return;
+            }
+
+            if (data != null)
+            {
+                if (!data.isInventoryExpansion && PickupPopupUI.Instance != null)
+                {
+                    PickupPopupUI.Instance.ShowPickup(data, quantity);
+                }
+
+                if (InventoryUIManager.Instance != null)
+                {
+                    InventoryUIManager.Instance.DisplayHoverInfo(data);
+                    InventoryUIManager.Instance.SelectAndAnimateItem(data);
+                }
             }
         }
 

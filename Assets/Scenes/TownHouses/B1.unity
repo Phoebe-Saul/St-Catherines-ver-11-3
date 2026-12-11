@@ -4426,14 +4426,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1973606019}
     m_Modifications:
-    - target: {fileID: 1452376289200950341, guid: efa467ef525375348821a35ab566908d, type: 3}
-      propertyPath: m_Radius
-      value: 1.04
-      objectReference: {fileID: 0}
-    - target: {fileID: 1452376289200950341, guid: efa467ef525375348821a35ab566908d, type: 3}
-      propertyPath: m_Offset.x
-      value: 0.5
-      objectReference: {fileID: 0}
     - target: {fileID: 2417529014735782800, guid: efa467ef525375348821a35ab566908d, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -4517,10 +4509,6 @@ PrefabInstance:
     - target: {fileID: 4821097333262944913, guid: efa467ef525375348821a35ab566908d, type: 3}
       propertyPath: m_Name
       value: ForestKeyPiece 1 (World)
-      objectReference: {fileID: 0}
-    - target: {fileID: 9086346600872438539, guid: efa467ef525375348821a35ab566908d, type: 3}
-      propertyPath: m_SortingOrder
-      value: 7
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -27249,10 +27237,10 @@ SceneRoots:
   - {fileID: 547429973}
   - {fileID: 1330131401}
   - {fileID: 1491933468}
+  - {fileID: 1909544023}
   - {fileID: 1370226855}
   - {fileID: 297377277}
   - {fileID: 398009031}
   - {fileID: 1912396249}
   - {fileID: 217014634}
   - {fileID: 641015520}
-  - {fileID: 1909544023}
