@@ -17,13 +17,18 @@ public class PlayerHealth : MonoBehaviour
     private Rigidbody2D rb;
     private bool isDead = false;
 
+    // Tracks the bear trap Mary is currently caught in
+    private BearTrapHazard activeBearTrap;
+
     void Start()
     {
         currentHealth = maxHealth;
 
         playerWalking = GetComponent<Walking>();
         rb = GetComponent<Rigidbody2D>();
-        respawnPanel.SetActive(false);
+
+        if (respawnPanel != null)
+            respawnPanel.SetActive(false);
     }
 
     public void TakeDamage(int damage)
@@ -57,18 +62,44 @@ public class PlayerHealth : MonoBehaviour
 
         Debug.Log("MARY DIED!");
 
-        respawnPanel.SetActive(true);
+        // Reset bear trap if Mary died inside one
+        if (activeBearTrap != null)
+        {
+            activeBearTrap.ResetAfterDeath();
+            activeBearTrap = null;
+        }
 
-        //StartCoroutine(Respawn());
+        if (respawnPanel != null)
+            respawnPanel.SetActive(true);
+
+        // Respawn is handled by the UI button
     }
-    public void buttonrespawn(){
+
+    // Called by BearTrapHazard when Mary gets caught
+    public void RegisterBearTrap(BearTrapHazard trap)
+    {
+        activeBearTrap = trap;
+    }
+
+    // Called when Mary escapes or the trap resets
+    public void UnregisterBearTrap(BearTrapHazard trap)
+    {
+        if (activeBearTrap == trap)
+            activeBearTrap = null;
+    }
+
+    public void buttonrespawn()
+    {
+        if (!isDead) return;
+
         StartCoroutine(Respawn());
     }
 
     IEnumerator Respawn()
     {
-        respawnPanel.SetActive(false);
-        // Stop Mary from moving
+        if (respawnPanel != null)
+            respawnPanel.SetActive(false);
+
         if (playerWalking != null)
             playerWalking.enabled = false;
 
@@ -85,6 +116,7 @@ public class PlayerHealth : MonoBehaviour
             {
                 rb.position = respawnPoint.position;
                 rb.linearVelocity = Vector2.zero;
+                rb.angularVelocity = 0f;
             }
         }
         else
@@ -92,10 +124,8 @@ public class PlayerHealth : MonoBehaviour
             Debug.LogError("Respawn Point is not assigned!");
         }
 
-        // Restore health
         currentHealth = maxHealth;
 
-        // Allow Mary to move again
         if (playerWalking != null)
             playerWalking.enabled = true;
 

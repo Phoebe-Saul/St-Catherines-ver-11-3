@@ -13,7 +13,6 @@ public class BearTrapHazard : MonoBehaviour
     [Header("Trap Visuals")]
     [SerializeField] private GameObject openTrap;
     [SerializeField] private GameObject closedTrap;
-    [SerializeField] private GameObject spaceBar;
 
     [Header("Escape UI")]
     [SerializeField] private TMP_Text escapeProgressText;
@@ -34,18 +33,7 @@ public class BearTrapHazard : MonoBehaviour
 
     void Start()
     {
-        // Set the trap's starting appearance
-        if (openTrap != null)
-            openTrap.SetActive(true);
-
-        if (closedTrap != null)
-            closedTrap.SetActive(false);
-
-        if (spaceBar != null)
-            spaceBar.SetActive(false);
-
-        if (escapeProgressText != null)
-            escapeProgressText.gameObject.SetActive(false);
+        ResetTrapVisuals();
     }
 
     private void OnTriggerEnter2D(Collider2D other)
@@ -58,10 +46,18 @@ public class BearTrapHazard : MonoBehaviour
         if (player == null)
             return;
 
-        trappedPlayer = player;
+        // Don't trap a dead player
+        PlayerHealth health = player.GetComponent<PlayerHealth>();
 
+        if (health == null)
+            return;
+
+        trappedPlayer = player;
         trappedPlayerRb = player.GetComponent<Rigidbody2D>();
-        trappedPlayerHealth = player.GetComponent<PlayerHealth>();
+        trappedPlayerHealth = health;
+
+        // Register this trap with PlayerHealth
+        trappedPlayerHealth.RegisterBearTrap(this);
 
         playerTrapped = true;
         escapePresses = 0;
@@ -74,16 +70,16 @@ public class BearTrapHazard : MonoBehaviour
 
         player.transform.position = centerPosition;
 
-        // Switch the trap visuals
+        // Switch trap visuals
         if (openTrap != null)
             openTrap.SetActive(false);
 
         if (closedTrap != null)
             closedTrap.SetActive(true);
 
-        // Show the escape prompt
-        if (spaceBar != null)
-            spaceBar.SetActive(true);
+        // Show escape UI
+        //if (spaceBar != null)
+         //   spaceBar.SetActive(true);
 
         if (escapeProgressText != null)
         {
@@ -91,7 +87,7 @@ public class BearTrapHazard : MonoBehaviour
             UpdateEscapeText();
         }
 
-        // Stop and freeze Mary
+        // Freeze Mary
         if (trappedPlayerRb != null)
         {
             originalConstraints = trappedPlayerRb.constraints;
@@ -114,22 +110,31 @@ public class BearTrapHazard : MonoBehaviour
         if (!playerTrapped)
             return;
 
+        // Stop trap behavior if references are missing
+        if (trappedPlayer == null || trappedPlayerHealth == null)
+        {
+            ResetAfterDeath();
+            return;
+        }
+
         // Slowly damage Mary while trapped
         damageTimer -= Time.deltaTime;
 
         if (damageTimer <= 0f)
         {
-            if (trappedPlayerHealth != null)
-            {
-                trappedPlayerHealth.TakeDamage(damagePerTick);
+            trappedPlayerHealth.TakeDamage(damagePerTick);
 
-                Debug.Log("Bear trap damaged Mary!");
-            }
+            Debug.Log("Bear trap damaged Mary!");
+
+            // TakeDamage may have caused Mary's death.
+            // Die() will reset this trap automatically.
+            if (!playerTrapped)
+                return;
 
             damageTimer = damageInterval;
         }
 
-        // Check for Space presses
+        // Check for SPACE presses
         if (Keyboard.current != null &&
             Keyboard.current.spaceKey.wasPressedThisFrame)
         {
@@ -157,43 +162,90 @@ public class BearTrapHazard : MonoBehaviour
         }
     }
 
-    private void EscapeTrap()
+    private void ResetTrapVisuals()
     {
-        // Restore Mary's physics
-        if (trappedPlayerRb != null)
-        {
-            trappedPlayerRb.linearVelocity = Vector2.zero;
-
-            trappedPlayerRb.constraints = originalConstraints;
-        }
-
-        // Restore Mary's movement
-        if (trappedPlayer != null)
-        {
-            trappedPlayer.enabled = true;
-        }
-
-        // Switch trap visuals back
         if (openTrap != null)
             openTrap.SetActive(true);
 
         if (closedTrap != null)
             closedTrap.SetActive(false);
 
-        // Hide escape prompt
-        if (spaceBar != null)
-            spaceBar.SetActive(false);
+        //if (spaceBar != null)
+        //    spaceBar.SetActive(false);
 
         if (escapeProgressText != null)
             escapeProgressText.gameObject.SetActive(false);
+    }
 
+    private void EscapeTrap()
+    {
+        // Unregister from PlayerHealth
+        if (trappedPlayerHealth != null)
+        {
+            trappedPlayerHealth.UnregisterBearTrap(this);
+        }
+
+        // Restore physics
+        if (trappedPlayerRb != null)
+        {
+            trappedPlayerRb.linearVelocity = Vector2.zero;
+            trappedPlayerRb.constraints = originalConstraints;
+        }
+
+        // Restore movement
+        if (trappedPlayer != null)
+        {
+            trappedPlayer.enabled = true;
+        }
+
+        // Reset visuals
+        ResetTrapVisuals();
+
+        // Clear references
         trappedPlayer = null;
         trappedPlayerRb = null;
         trappedPlayerHealth = null;
 
         playerTrapped = false;
         escapePresses = 0;
+        damageTimer = 0f;
 
         Debug.Log("Mary escaped!");
+    }
+
+    public void ResetAfterDeath()
+    {
+        // Restore physics
+        if (trappedPlayerRb != null)
+        {
+            trappedPlayerRb.linearVelocity = Vector2.zero;
+            trappedPlayerRb.constraints = originalConstraints;
+        }
+
+        // Keep movement disabled until respawn
+        if (trappedPlayer != null)
+        {
+            trappedPlayer.enabled = false;
+        }
+
+        // Unregister from PlayerHealth
+        if (trappedPlayerHealth != null)
+        {
+            trappedPlayerHealth.UnregisterBearTrap(this);
+        }
+
+        // Reset visuals
+        ResetTrapVisuals();
+
+        // Clear references
+        trappedPlayer = null;
+        trappedPlayerRb = null;
+        trappedPlayerHealth = null;
+
+        playerTrapped = false;
+        escapePresses = 0;
+        damageTimer = 0f;
+
+        Debug.Log("Bear trap reset after Mary's death!");
     }
 }
