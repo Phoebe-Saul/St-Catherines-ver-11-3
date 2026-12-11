@@ -44,6 +44,7 @@ public class Boss2 : MonoBehaviour
     private float hoverSeed;
     private bool loggedMissingTarget;
     private Coroutine disorientRoutine;
+    private Coroutine blindRoutine;
 
     void Awake()
     {
@@ -59,16 +60,50 @@ public class Boss2 : MonoBehaviour
         hoverSeed = Random.Range(0f, 100f);
         flashTimer = flashInterval;
 
+        EnsureBlindOverlayExists();
+
         if (telegraphEffect != null)
             telegraphEffect.SetActive(false);
 
-        if (blindScreenOverlay != null)
-            SetOverlayAlpha(0f);
+        SetOverlayAlpha(0f);
     }
 
     void Start()
     {
         FindTargetIfNeeded();
+    }
+
+    private void EnsureBlindOverlayExists()
+    {
+        if (blindScreenOverlay != null)
+        {
+            blindScreenOverlay.raycastTarget = false;
+            return;
+        }
+
+        GameObject overlayObj = new GameObject("Boss2_AutoBlindOverlay");
+        Canvas canvas = overlayObj.AddComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder = 500;
+
+        CanvasScaler scaler = overlayObj.AddComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1920f, 1080f);
+
+        GameObject imageObj = new GameObject("FlashImage");
+        imageObj.transform.SetParent(overlayObj.transform, false);
+
+        Image img = imageObj.AddComponent<Image>();
+        img.color = new Color(1f, 0.98f, 0.85f, 0f);
+        img.raycastTarget = false;
+
+        RectTransform rect = img.rectTransform;
+        rect.anchorMin = Vector2.zero;
+        rect.anchorMax = Vector2.one;
+        rect.offsetMin = Vector2.zero;
+        rect.offsetMax = Vector2.zero;
+
+        blindScreenOverlay = img;
     }
 
     private void FindTargetIfNeeded()
@@ -107,6 +142,7 @@ public class Boss2 : MonoBehaviour
             flashTimer -= Time.deltaTime;
             if (flashTimer <= 0f)
             {
+                flashTimer = flashInterval;
                 StartCoroutine(LightFlashSequence());
             }
         }
@@ -162,7 +198,6 @@ public class Boss2 : MonoBehaviour
     private IEnumerator LightFlashSequence()
     {
         isFlashing = true;
-        flashTimer = flashInterval;
 
         if (telegraphEffect != null)
             telegraphEffect.SetActive(true);
@@ -193,7 +228,10 @@ public class Boss2 : MonoBehaviour
 
         if (blindScreenOverlay != null)
         {
-            StartCoroutine(BlindScreenRoutine());
+            if (blindRoutine != null)
+                StopCoroutine(blindRoutine);
+
+            blindRoutine = StartCoroutine(BlindScreenRoutine());
         }
 
         if (disorientRoutine != null)
@@ -247,8 +285,7 @@ public class Boss2 : MonoBehaviour
             rb.linearVelocity = Vector2.zero;
         }
 
-        if (blindScreenOverlay != null)
-            SetOverlayAlpha(0f);
+        SetOverlayAlpha(0f);
 
         if (target != null)
             target.SendMessage("SetDisoriented", false, SendMessageOptions.DontRequireReceiver);
@@ -272,6 +309,7 @@ public class Boss2 : MonoBehaviour
         }
 
         SetOverlayAlpha(0f);
+        blindRoutine = null;
     }
 
     private IEnumerator DisorientPlayerRoutine(GameObject player)
@@ -279,6 +317,7 @@ public class Boss2 : MonoBehaviour
         player.SendMessage("SetDisoriented", true, SendMessageOptions.DontRequireReceiver);
         yield return new WaitForSeconds(disorientDuration);
         player.SendMessage("SetDisoriented", false, SendMessageOptions.DontRequireReceiver);
+        disorientRoutine = null;
     }
 
     private void SetOverlayAlpha(float alpha)
