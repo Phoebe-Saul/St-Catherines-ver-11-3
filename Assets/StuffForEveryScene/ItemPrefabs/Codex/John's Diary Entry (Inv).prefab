@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 7139261925472527681}
   - component: {fileID: 8437219810743503876}
   m_Layer: 0
-  m_Name: John's Diary Rant (Inv)
+  m_Name: John's Diary Entry (Inv)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -50,19 +50,21 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CodexEntryData
   entryId: 
-  entryTitle: John's Diary Rant
-  popupMessage: Added "John's Diary Rant" to the codex.
+  entryTitle: John's Diary Entry
+  popupMessage: Added "John's Diary Entry" to the codex.
   slotVisualPrefab: {fileID: 0}
   sourceTextFile: {fileID: 0}
-  inspectorBodyText: "- A page with a rip along the edge. It looks like it could've
-    been ripped out of a diary:\n\n\"I'm never letting Annette borrow anything again.\n\nI
-    told her she could use my spare key to unlock her house. The next day, she comes
-    up to me and says she lost it. I don't think I believe that she could have just
-    dropped it somewhere, but I know that I'm absolutely not getting it back. \n\nI
-    would make another master key, but I've run out of scrap metal to forge one.
-    I've already started working on the key to the west gate, and I don't have time
-    to create a new mold.\n\nWell, if anyone else gets locked out of their house,
-    I'll tell them to try going through the window.\""
+  inspectorBodyText: "- An entry in a diary:\n\n\"By Saint Catherine, John, you've
+    done it again.\n\nFather Josiah has given me the task or adding functionality
+    to the long-forgotten west gate. He said that I could implement any ideas I want...
+    \n\nWe've been having security issues among the villagers lately, so I've come
+    up with the brilliant idea of needing *multple* pieces to open the gate.\n\nI've
+    entrusted Daniel with a piece. I've also gifted Paul a custom-made box with a
+    piece inside. Talk about killing two birds with one stone! It's bound to cheer
+    him up after the issue we've had with Samantha.\n\nAnyways, the gate should now
+    only unlock when all three pieces have been joined. And guess what?\n\nI've saved
+    the prettiest piece for myself! I've put it on my workbench. I just can't help
+    but look at it all the time... I've truly outdone myself.\n \""
   preferTextAssetOverInspector: 0
 --- !u!222 &8437219810743503876
 CanvasRenderer:
